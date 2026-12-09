@@ -40,7 +40,13 @@ namespace LcdMod.Client.Apps
         {
             ViewModel = new Games.GamesViewModel(this);
             SetContent(new Games.GamesMenuView { DataContext = ViewModel });
-            SetContentLayout(!host.TitleVisible);
+            // The games' menu bar takes the title's place, so the shell's own title row is never drawn.
+            SetContentLayout(true);
+        }
+        public override void LayoutChanged()
+        {
+            base.LayoutChanged();
+            SetContentLayout(true);
         }
         internal Games.GamesViewModel ViewModel { get; }
         internal VRageMath.RectangleF GameBounds => RetainedContentBounds;

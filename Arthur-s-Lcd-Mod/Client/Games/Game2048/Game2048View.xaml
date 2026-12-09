@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl xmlns="https://github.com/ArthurGamerHD/AcruxUI"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:apps="using:LcdMod.Client.Games.Game2048"
+             x:Class="LcdMod.Client.Games.Game2048.Game2048View"
+             x:DataType="LcdMod.Client.Games.Game2048.Game2048BoardViewModel"
+             Design.DataContext="{x:Static apps:Game2048BoardViewModelPreview.Default}">
+  <!-- The board is laid out in fixed units and scaled to the game area, so its size never feeds back into the layout. -->
+  <Viewbox Margin="4" HorizontalAlignment="Center" VerticalAlignment="Center">
+  <Border Width="{Binding Side}" Height="{Binding Side}"
+          Background="#877D74" CornerRadius="{Binding CornerRadius}">
+    <Grid>
+      <ItemsControl ItemsSource="{Binding Cells}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="{Binding Columns}" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="apps:Game2048CellViewModel">
+            <Border Margin="{Binding Margin}" CornerRadius="{Binding CornerRadius}" Background="#968E83" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <ItemsControl ItemsSource="{Binding Tiles}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <Grid />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="apps:Game2048TileViewModel">
+            <Border IsVisible="{Binding IsVisible}" HorizontalAlignment="Left" VerticalAlignment="Top"
+                    Margin="{Binding Margin}" Width="{Binding Size}" Height="{Binding Size}"
+                    CornerRadius="{Binding CornerRadius}" Padding="{Binding Padding}"
+                    Background="{Binding Background}">
+              <Viewbox HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Text}" Foreground="{Binding Foreground}" FontFamily="White" />
+              </Viewbox>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Grid>
+  </Border>
+  </Viewbox>
+</UserControl>

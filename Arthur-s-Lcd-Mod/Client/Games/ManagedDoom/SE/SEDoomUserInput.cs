@@ -81,6 +81,9 @@ namespace ManagedDoom.SE
             _host = host;
         }
 
+        /// <summary>Set before the worker starts; replaces local commands while another player drives this surface.</summary>
+        internal DoomNetSync NetSync { get; set; }
+
         /// <summary>
         /// Posts edge-triggered menu events from the latest atomically
         /// published input snapshot. This method is parallel-worker-only and
@@ -89,6 +92,10 @@ namespace ManagedDoom.SE
         public void UpdateEvents(Doom doom)
         {
             if (doom == null || AtomicRead(ref _disposed) != 0)
+                return;
+
+            var netSync = NetSync;
+            if (netSync != null && netSync.IsReplaying)
                 return;
 
             var heldKeys = AtomicRead(ref _heldKeys);
@@ -161,6 +168,10 @@ namespace ManagedDoom.SE
 
         public void BuildTicCmd(TicCmd cmd)
         {
+            var netSync = NetSync;
+            if (netSync != null && netSync.TryFillSpectatorCmd(cmd))
+                return;
+
             cmd.Clear();
 
             if (AtomicRead(ref _disposed) != 0 ||

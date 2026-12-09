@@ -241,6 +241,12 @@
     <data name="LcdMod_EightBallPool_CheatModeOff" xml:space="preserve">
     <value>Način varanja: ISKLJUČEN</value>
   </data>
+    <data name="LcdMod_EightBallPool_BounceGuideOn" xml:space="preserve">
+    <value>Pregled odbijanja: UKLJUČEN</value>
+  </data>
+    <data name="LcdMod_EightBallPool_BounceGuideOff" xml:space="preserve">
+    <value>Pregled odbijanja: ISKLJUČEN</value>
+  </data>
     <data name="LcdMod_EightBallPool_PlayerBreak" xml:space="preserve">
     <value>Igrač {0} razbija.</value>
   </data>
@@ -289,6 +295,9 @@
     <data name="LcdMod_EightBallPool_HitOpponentFirst" xml:space="preserve">
     <value>prvo je pogodio protivničku kuglu.</value>
   </data>
+    <data name="LcdMod_EightBallPool_NoRailAfterContact" xml:space="preserve">
+    <value>nakon kontakta nijedna kugla nije dotaknula bandu.</value>
+    </data>
     <data name="LcdMod_EightBallPool_AwardFreeBall" xml:space="preserve">
     <value> Igrač {0} besplatno dobiva {1}.</value>
   </data>
@@ -312,6 +321,144 @@
   </data>
     <data name="LcdMod_EightBallPool_CueBallInHand" xml:space="preserve">
     <value>Igrač {0}, bijela kugla u ruci: postavi je unutar označenog polukruga.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_Rules" xml:space="preserve">
+    <value>Pravila: {0}</value>
+  </data>
+    <data name="LcdMod_EightBallPool_RulesBrazilianEightBall" xml:space="preserve">
+    <value>Brazilski 8-ball</value>
+  </data>
+    <data name="LcdMod_EightBallPool_RulesInternational" xml:space="preserve">
+    <value>Međunarodni 8-ball</value>
+  </data>
+    <data name="LcdMod_EightBallPool_CueBallInHandAnywhere" xml:space="preserve">
+    <value>Igrač {0}, bijela kugla u ruci: postavi je bilo gdje na stol.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_FoulBallInHand" xml:space="preserve">
+    <value>Faul: {0} Igrač {1}, bijela kugla u ruci: postavi je bilo gdje na stol.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_RulesBritishPool" xml:space="preserve">
+    <value>Britanski pool</value>
+  </data>
+    <data name="LcdMod_EightBallPool_RulesSixRedSnooker" xml:space="preserve">
+    <value>Snooker sa 6 crvenih</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerPoints" xml:space="preserve">
+    <value>{0} bod.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerOnRed" xml:space="preserve">
+    <value>Igrač {0} igra na crvenu.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerOnColour" xml:space="preserve">
+    <value>Igrač {0} igra na boju.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerOnBall" xml:space="preserve">
+    <value>Igrač {0} igra na {1}.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerScored" xml:space="preserve">
+    <value>Igrač {0} osvaja {1} i igra ponovno.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerFoul" xml:space="preserve">
+    <value>Faul: {0} {1} bodova za igrača {2}.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerHitFirst" xml:space="preserve">
+    <value>prvo je pogodio {0}.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerPotted" xml:space="preserve">
+    <value>ubacio je {0}.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_WinSnooker" xml:space="preserve">
+    <value>Igrač {0} pobjeđuje {1}:{2}.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerRespotBlack" xml:space="preserve">
+    <value>Neriješeno: crna se vraća na mjesto. Igrač {0} igra iz D-a.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerRed" xml:space="preserve">
+    <value>crvenu</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerYellow" xml:space="preserve">
+    <value>žutu</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerGreen" xml:space="preserve">
+    <value>zelenu</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerBrown" xml:space="preserve">
+    <value>smeđu</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerBlue" xml:space="preserve">
+    <value>plavu</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerPink" xml:space="preserve">
+    <value>ružičastu</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerBlack" xml:space="preserve">
+    <value>crnu</value>
+  </data>
+    <data name="LcdMod_EightBallPool_RulesBrazilianSinuca" xml:space="preserve">
+    <value>Brazilska sinuca</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaRed" xml:space="preserve">
+    <value>crvenu</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaOpening" xml:space="preserve">
+    <value>Igrač {0} otvara: pogodi crvenu, a da je ne ubaciš.</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaChoose" xml:space="preserve">
+    <value>Igrač {0}: klikni na kuglu da je najaviš ({1} je slobodni udarac, svaka druga kazneni udarac).</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaFreeShot" xml:space="preserve">
+    <value>Igrač {0}: slobodni udarac na {1}.</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaPenaltyShot" xml:space="preserve">
+    <value>Igrač {0}: kazneni udarac na {1}.</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaSecondFree" xml:space="preserve">
+    <value>Igrač {0}: drugi slobodni udarac, klikni bilo koju kuglu da je najaviš.</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaPenaltyMissed" xml:space="preserve">
+    <value>promašio je kazneni udarac.</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaOpeningPotted" xml:space="preserve">
+    <value>ubacio je crvenu na otvaranju.</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaMissed" xml:space="preserve">
+    <value>Igrač {0} je promašio {1}.</value>
+    </data>
+    <data name="LcdMod_EightBallPool_RulesStraight" xml:space="preserve">
+    <value>Straight</value>
+  </data>
+    <data name="LcdMod_EightBallPool_RulesEvenOdd" xml:space="preserve">
+    <value>Parni-neparni</value>
+  </data>
+    <data name="LcdMod_EightBallPool_GroupReds" xml:space="preserve">
+    <value>crvene</value>
+  </data>
+    <data name="LcdMod_EightBallPool_GroupYellows" xml:space="preserve">
+    <value>žute</value>
+  </data>
+    <data name="LcdMod_EightBallPool_GroupOdds" xml:space="preserve">
+    <value>neparne</value>
+  </data>
+    <data name="LcdMod_EightBallPool_GroupEvens" xml:space="preserve">
+    <value>parne</value>
+  </data>
+    <data name="LcdMod_EightBallPool_BallNameRed" xml:space="preserve">
+    <value>crvenu kuglu</value>
+  </data>
+    <data name="LcdMod_EightBallPool_BallNameYellow" xml:space="preserve">
+    <value>žutu kuglu</value>
+  </data>
+    <data name="LcdMod_EightBallPool_PocketedOpponentBallPlain" xml:space="preserve">
+    <value>ubacio protivničku kuglu.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_WinStraight" xml:space="preserve">
+    <value>Igrač {0} pobjeđuje s {1} kugli.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_WinGroupCleared" xml:space="preserve">
+    <value>Igrač {0} pobjeđuje ubacivanjem svih svojih kugli.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_WinLastBallFoul" xml:space="preserve">
+    <value>Igrač {0} pobjeđuje. Igrač {1} napravio je faul na zadnjoj kugli.</value>
   </data>
     <data name="LcdMod_EightBallPool_TableClearedNewRack" xml:space="preserve">
     <value>Stol očišćen. Otvori izbornik za novo slaganje.</value>
@@ -688,6 +835,12 @@ Pričekat ćemo neko vrijeme, a zatim je ponovno pokrenuti za vas.</value>
   </data>
   <data name="LcdMod_Ftue_RadarCamera_Line2" xml:space="preserve">
     <value>Pomaknite kotačić za zumiranje radarske karte.</value>
+  </data>
+  <data name="LcdMod_Ftue_Game2048Controls_Line1" xml:space="preserve">
+    <value>Klikni na ploču za preuzimanje kontrole, pa pomiči pločice strelicama ili WASD.</value>
+  </data>
+  <data name="LcdMod_Ftue_Game2048Controls_Line2" xml:space="preserve">
+    <value>Pritisni Esc za vraćanje kontrole.</value>
   </data>
   <data name="LcdMod_MediaPlayer_Title" xml:space="preserve">
     <value>Medijski reproduktor - (eksperimentalno)</value>
@@ -1541,6 +1694,24 @@ Pričekat ćemo neko vrijeme, a zatim je ponovno pokrenuti za vas.</value>
   </data>
   <data name="LcdMod_Games_NewGamePrompt" xml:space="preserve">
     <value>Započeti novu igru? Trenutna igra bit će izgubljena.</value>
+  </data>
+  <data name="LcdMod_Games_ControlBusy" xml:space="preserve">
+    <value>Drugi igrač upravlja ovom sesijom.</value>
+  </data>
+  <data name="LcdMod_Game2048_Score" xml:space="preserve">
+    <value>Bodovi</value>
+  </data>
+  <data name="LcdMod_Game2048_YouWon" xml:space="preserve">
+    <value>Pobijedio si!</value>
+  </data>
+  <data name="LcdMod_Game2048_BoardSize" xml:space="preserve">
+    <value>Veličina ploče</value>
+  </data>
+  <data name="LcdMod_Game2048_EndlessOn" xml:space="preserve">
+    <value>Beskonačni način: uključen</value>
+  </data>
+  <data name="LcdMod_Game2048_EndlessOff" xml:space="preserve">
+    <value>Beskonačni način: isključen</value>
   </data>
   <data name="LcdMod_Games_GameOver" xml:space="preserve">
     <value>Kraj igre</value>

@@ -241,6 +241,12 @@
     <data name="LcdMod_EightBallPool_CheatModeOff" xml:space="preserve">
     <value>Huijaustila: POIS</value>
   </data>
+    <data name="LcdMod_EightBallPool_BounceGuideOn" xml:space="preserve">
+    <value>Kimmokeopas: PÄÄLLÄ</value>
+  </data>
+    <data name="LcdMod_EightBallPool_BounceGuideOff" xml:space="preserve">
+    <value>Kimmokeopas: POIS</value>
+  </data>
     <data name="LcdMod_EightBallPool_PlayerBreak" xml:space="preserve">
     <value>Pelaaja {0} aloituslyö.</value>
   </data>
@@ -289,6 +295,9 @@
     <data name="LcdMod_EightBallPool_HitOpponentFirst" xml:space="preserve">
     <value>osui ensin vastustajan palloon.</value>
   </data>
+    <data name="LcdMod_EightBallPool_NoRailAfterContact" xml:space="preserve">
+    <value>yksikään pallo ei osunut vallin kosketuksen jälkeen.</value>
+    </data>
     <data name="LcdMod_EightBallPool_AwardFreeBall" xml:space="preserve">
     <value> Pelaaja {0} saa {1} ilmaiseksi.</value>
   </data>
@@ -312,6 +321,144 @@
   </data>
     <data name="LcdMod_EightBallPool_CueBallInHand" xml:space="preserve">
     <value>Pelaaja {0}, lyöntipallo kädessä: aseta se korostetun puoliympyrän sisälle.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_Rules" xml:space="preserve">
+    <value>Säännöt: {0}</value>
+  </data>
+    <data name="LcdMod_EightBallPool_RulesBrazilianEightBall" xml:space="preserve">
+    <value>Brasilialainen kasipallo</value>
+  </data>
+    <data name="LcdMod_EightBallPool_RulesInternational" xml:space="preserve">
+    <value>Kansainvälinen kasipallo</value>
+  </data>
+    <data name="LcdMod_EightBallPool_CueBallInHandAnywhere" xml:space="preserve">
+    <value>Pelaaja {0}, lyöntipallo kädessä: aseta se mihin tahansa pöydälle.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_FoulBallInHand" xml:space="preserve">
+    <value>Virhe: {0} Pelaaja {1}, lyöntipallo kädessä: aseta se mihin tahansa pöydälle.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_RulesBritishPool" xml:space="preserve">
+    <value>Brittipool</value>
+  </data>
+    <data name="LcdMod_EightBallPool_RulesSixRedSnooker" xml:space="preserve">
+    <value>6 punaisen snooker</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerPoints" xml:space="preserve">
+    <value>{0} p</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerOnRed" xml:space="preserve">
+    <value>Pelaaja {0} pelaa punaista.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerOnColour" xml:space="preserve">
+    <value>Pelaaja {0} pelaa väriä.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerOnBall" xml:space="preserve">
+    <value>Pelaaja {0} pelaa: {1}.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerScored" xml:space="preserve">
+    <value>Pelaaja {0} saa {1} ja jatkaa.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerFoul" xml:space="preserve">
+    <value>Virhe: {0} {1} pistettä pelaajalle {2}.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerHitFirst" xml:space="preserve">
+    <value>osui ensin: {0}.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerPotted" xml:space="preserve">
+    <value>pussitti: {0}.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_WinSnooker" xml:space="preserve">
+    <value>Pelaaja {0} voittaa {1}–{2}.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerRespotBlack" xml:space="preserve">
+    <value>Tasapisteet: musta palautetaan. Pelaaja {0} lyö D-alueelta.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerRed" xml:space="preserve">
+    <value>punainen</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerYellow" xml:space="preserve">
+    <value>keltainen</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerGreen" xml:space="preserve">
+    <value>vihreä</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerBrown" xml:space="preserve">
+    <value>ruskea</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerBlue" xml:space="preserve">
+    <value>sininen</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerPink" xml:space="preserve">
+    <value>pinkki</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerBlack" xml:space="preserve">
+    <value>musta</value>
+  </data>
+    <data name="LcdMod_EightBallPool_RulesBrazilianSinuca" xml:space="preserve">
+    <value>Brasilialainen sinuca</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaRed" xml:space="preserve">
+    <value>punainen</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaOpening" xml:space="preserve">
+    <value>Pelaaja {0} aloittaa: osu punaiseen pussittamatta sitä.</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaChoose" xml:space="preserve">
+    <value>Pelaaja {0}: napsauta palloa nimetäksesi sen ({1} on vapaa lyönti, muut rangaistuslyöntejä).</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaFreeShot" xml:space="preserve">
+    <value>Pelaaja {0}: vapaa lyönti: {1}.</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaPenaltyShot" xml:space="preserve">
+    <value>Pelaaja {0}: rangaistuslyönti: {1}.</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaSecondFree" xml:space="preserve">
+    <value>Pelaaja {0}: toinen vapaa lyönti, napsauta mitä tahansa palloa nimetäksesi sen.</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaPenaltyMissed" xml:space="preserve">
+    <value>epäonnistui rangaistuslyönnissä.</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaOpeningPotted" xml:space="preserve">
+    <value>pussitti punaisen aloituslyönnillä.</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaMissed" xml:space="preserve">
+    <value>Pelaaja {0} ohitti: {1}.</value>
+    </data>
+    <data name="LcdMod_EightBallPool_RulesStraight" xml:space="preserve">
+    <value>Straight</value>
+  </data>
+    <data name="LcdMod_EightBallPool_RulesEvenOdd" xml:space="preserve">
+    <value>Parilliset-parittomat</value>
+  </data>
+    <data name="LcdMod_EightBallPool_GroupReds" xml:space="preserve">
+    <value>punaiset</value>
+  </data>
+    <data name="LcdMod_EightBallPool_GroupYellows" xml:space="preserve">
+    <value>keltaiset</value>
+  </data>
+    <data name="LcdMod_EightBallPool_GroupOdds" xml:space="preserve">
+    <value>parittomat</value>
+  </data>
+    <data name="LcdMod_EightBallPool_GroupEvens" xml:space="preserve">
+    <value>parilliset</value>
+  </data>
+    <data name="LcdMod_EightBallPool_BallNameRed" xml:space="preserve">
+    <value>punaisen pallon</value>
+  </data>
+    <data name="LcdMod_EightBallPool_BallNameYellow" xml:space="preserve">
+    <value>keltaisen pallon</value>
+  </data>
+    <data name="LcdMod_EightBallPool_PocketedOpponentBallPlain" xml:space="preserve">
+    <value>pussitti vastustajan pallon.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_WinStraight" xml:space="preserve">
+    <value>Pelaaja {0} voittaa {1} pallolla.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_WinGroupCleared" xml:space="preserve">
+    <value>Pelaaja {0} voittaa pussittamalla kaikki omat pallonsa.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_WinLastBallFoul" xml:space="preserve">
+    <value>Pelaaja {0} voittaa. Pelaaja {1} teki virheen viimeisellä pallollaan.</value>
   </data>
     <data name="LcdMod_EightBallPool_TableClearedNewRack" xml:space="preserve">
     <value>Pöytä tyhjennetty. Avaa valikko uutta rackia varten.</value>
@@ -688,6 +835,12 @@ Odotamme hetken ja käynnistämme sen sitten uudelleen puolestasi.</value>
   </data>
   <data name="LcdMod_Ftue_RadarCamera_Line2" xml:space="preserve">
     <value>Vieritä zoomataksesi tutkakarttaa.</value>
+  </data>
+  <data name="LcdMod_Ftue_Game2048Controls_Line1" xml:space="preserve">
+    <value>Ota ohjaus napsauttamalla lautaa ja liu'uta laattoja nuolinäppäimillä tai WASD:llä.</value>
+  </data>
+  <data name="LcdMod_Ftue_Game2048Controls_Line2" xml:space="preserve">
+    <value>Palauta ohjaus painamalla Esc.</value>
   </data>
   <data name="LcdMod_MediaPlayer_Title" xml:space="preserve">
     <value>Mediasoitin - (kokeellinen)</value>
@@ -1541,6 +1694,24 @@ Odotamme hetken ja käynnistämme sen sitten uudelleen puolestasi.</value>
   </data>
   <data name="LcdMod_Games_NewGamePrompt" xml:space="preserve">
     <value>Aloitetaanko uusi peli? Nykyinen peli menetetään.</value>
+  </data>
+  <data name="LcdMod_Games_ControlBusy" xml:space="preserve">
+    <value>Toinen pelaaja ohjaa tätä istuntoa.</value>
+  </data>
+  <data name="LcdMod_Game2048_Score" xml:space="preserve">
+    <value>Pisteet</value>
+  </data>
+  <data name="LcdMod_Game2048_YouWon" xml:space="preserve">
+    <value>Voitit!</value>
+  </data>
+  <data name="LcdMod_Game2048_BoardSize" xml:space="preserve">
+    <value>Laudan koko</value>
+  </data>
+  <data name="LcdMod_Game2048_EndlessOn" xml:space="preserve">
+    <value>Loputon tila: päällä</value>
+  </data>
+  <data name="LcdMod_Game2048_EndlessOff" xml:space="preserve">
+    <value>Loputon tila: pois</value>
   </data>
   <data name="LcdMod_Games_GameOver" xml:space="preserve">
     <value>Peli päättyi</value>

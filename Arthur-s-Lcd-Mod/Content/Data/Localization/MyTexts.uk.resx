@@ -241,6 +241,12 @@
     <data name="LcdMod_EightBallPool_CheatModeOff" xml:space="preserve">
     <value>Режим читів: ВИМК.</value>
   </data>
+    <data name="LcdMod_EightBallPool_BounceGuideOn" xml:space="preserve">
+    <value>Прогноз відскоку: УВІМК.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_BounceGuideOff" xml:space="preserve">
+    <value>Прогноз відскоку: ВИМК.</value>
+  </data>
     <data name="LcdMod_EightBallPool_PlayerBreak" xml:space="preserve">
     <value>Гравець {0} розбиває.</value>
   </data>
@@ -289,6 +295,9 @@
     <data name="LcdMod_EightBallPool_HitOpponentFirst" xml:space="preserve">
     <value>спочатку влучив у кулю суперника.</value>
   </data>
+    <data name="LcdMod_EightBallPool_NoRailAfterContact" xml:space="preserve">
+    <value>після дотику жодна куля не дійшла до борту.</value>
+    </data>
     <data name="LcdMod_EightBallPool_AwardFreeBall" xml:space="preserve">
     <value> Гравець {0} безкоштовно отримує {1}.</value>
   </data>
@@ -312,6 +321,144 @@
   </data>
     <data name="LcdMod_EightBallPool_CueBallInHand" xml:space="preserve">
     <value>Гравець {0}, биток з руки: розмістіть його всередині підсвіченого півкола.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_Rules" xml:space="preserve">
+    <value>Правила: {0}</value>
+  </data>
+    <data name="LcdMod_EightBallPool_RulesBrazilianEightBall" xml:space="preserve">
+    <value>Бразильський пул «вісімка»</value>
+  </data>
+    <data name="LcdMod_EightBallPool_RulesInternational" xml:space="preserve">
+    <value>Міжнародний пул «вісімка»</value>
+  </data>
+    <data name="LcdMod_EightBallPool_CueBallInHandAnywhere" xml:space="preserve">
+    <value>Гравець {0}, биток з руки: розмістіть його будь-де на столі.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_FoulBallInHand" xml:space="preserve">
+    <value>Фол: {0} Гравець {1}, биток з руки: розмістіть його будь-де на столі.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_RulesBritishPool" xml:space="preserve">
+    <value>Британський пул</value>
+  </data>
+    <data name="LcdMod_EightBallPool_RulesSixRedSnooker" xml:space="preserve">
+    <value>Снукер із 6 червоними</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerPoints" xml:space="preserve">
+    <value>{0} оч.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerOnRed" xml:space="preserve">
+    <value>Гравець {0} грає червону.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerOnColour" xml:space="preserve">
+    <value>Гравець {0} грає кольорову.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerOnBall" xml:space="preserve">
+    <value>Гравець {0} грає: {1}.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerScored" xml:space="preserve">
+    <value>Гравець {0} набирає {1} і б'є знову.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerFoul" xml:space="preserve">
+    <value>Фол: {0} {1} очок гравцю {2}.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerHitFirst" xml:space="preserve">
+    <value>першою зачепив: {0}.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerPotted" xml:space="preserve">
+    <value>забив: {0}.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_WinSnooker" xml:space="preserve">
+    <value>Гравець {0} перемагає з рахунком {1}:{2}.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerRespotBlack" xml:space="preserve">
+    <value>Нічия: чорна повертається на позначку. Гравець {0} б'є з «D».</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerRed" xml:space="preserve">
+    <value>червона</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerYellow" xml:space="preserve">
+    <value>жовта</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerGreen" xml:space="preserve">
+    <value>зелена</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerBrown" xml:space="preserve">
+    <value>коричнева</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerBlue" xml:space="preserve">
+    <value>синя</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerPink" xml:space="preserve">
+    <value>рожева</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerBlack" xml:space="preserve">
+    <value>чорна</value>
+  </data>
+    <data name="LcdMod_EightBallPool_RulesBrazilianSinuca" xml:space="preserve">
+    <value>Бразильська синука</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaRed" xml:space="preserve">
+    <value>червона</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaOpening" xml:space="preserve">
+    <value>Гравець {0} починає: зачепіть червону, не забиваючи її.</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaChoose" xml:space="preserve">
+    <value>Гравець {0}: натисніть на кулю, щоб замовити її ({1} — вільний удар, будь-яка інша — штрафний).</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaFreeShot" xml:space="preserve">
+    <value>Гравець {0}: вільний удар: {1}.</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaPenaltyShot" xml:space="preserve">
+    <value>Гравець {0}: штрафний удар: {1}.</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaSecondFree" xml:space="preserve">
+    <value>Гравець {0}: другий вільний удар, натисніть на будь-яку кулю, щоб замовити її.</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaPenaltyMissed" xml:space="preserve">
+    <value>промахнувся штрафним ударом.</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaOpeningPotted" xml:space="preserve">
+    <value>забив червону початковим ударом.</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaMissed" xml:space="preserve">
+    <value>Гравець {0} промахнувся: {1}.</value>
+    </data>
+    <data name="LcdMod_EightBallPool_RulesStraight" xml:space="preserve">
+    <value>Стрейт</value>
+  </data>
+    <data name="LcdMod_EightBallPool_RulesEvenOdd" xml:space="preserve">
+    <value>Парні-непарні</value>
+  </data>
+    <data name="LcdMod_EightBallPool_GroupReds" xml:space="preserve">
+    <value>червоні</value>
+  </data>
+    <data name="LcdMod_EightBallPool_GroupYellows" xml:space="preserve">
+    <value>жовті</value>
+  </data>
+    <data name="LcdMod_EightBallPool_GroupOdds" xml:space="preserve">
+    <value>непарні</value>
+  </data>
+    <data name="LcdMod_EightBallPool_GroupEvens" xml:space="preserve">
+    <value>парні</value>
+  </data>
+    <data name="LcdMod_EightBallPool_BallNameRed" xml:space="preserve">
+    <value>червону кулю</value>
+  </data>
+    <data name="LcdMod_EightBallPool_BallNameYellow" xml:space="preserve">
+    <value>жовту кулю</value>
+  </data>
+    <data name="LcdMod_EightBallPool_PocketedOpponentBallPlain" xml:space="preserve">
+    <value>забив кулю суперника.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_WinStraight" xml:space="preserve">
+    <value>Гравець {0} перемагає з {1} кулями.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_WinGroupCleared" xml:space="preserve">
+    <value>Гравець {0} перемагає, забивши всі свої кулі.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_WinLastBallFoul" xml:space="preserve">
+    <value>Гравець {0} перемагає. Гравець {1} сфолив на своїй останній кулі.</value>
   </data>
     <data name="LcdMod_EightBallPool_TableClearedNewRack" xml:space="preserve">
     <value>Стіл очищено. Відкрийте меню для нової розстановки.</value>
@@ -688,6 +835,12 @@
   </data>
   <data name="LcdMod_Ftue_RadarCamera_Line2" xml:space="preserve">
     <value>Прокручуйте, щоб масштабувати карту радара.</value>
+  </data>
+  <data name="LcdMod_Ftue_Game2048Controls_Line1" xml:space="preserve">
+    <value>Натисніть на поле, щоб узяти керування, і зсувайте плитки стрілками або WASD.</value>
+  </data>
+  <data name="LcdMod_Ftue_Game2048Controls_Line2" xml:space="preserve">
+    <value>Натисніть Esc, щоб віддати керування.</value>
   </data>
   <data name="LcdMod_MediaPlayer_Title" xml:space="preserve">
     <value>Медіапрогравач - (експериментальний)</value>
@@ -1541,6 +1694,24 @@
   </data>
   <data name="LcdMod_Games_NewGamePrompt" xml:space="preserve">
     <value>Почати нову гру? Поточну гру буде втрачено.</value>
+  </data>
+  <data name="LcdMod_Games_ControlBusy" xml:space="preserve">
+    <value>Цим сеансом керує інший гравець.</value>
+  </data>
+  <data name="LcdMod_Game2048_Score" xml:space="preserve">
+    <value>Рахунок</value>
+  </data>
+  <data name="LcdMod_Game2048_YouWon" xml:space="preserve">
+    <value>Перемога!</value>
+  </data>
+  <data name="LcdMod_Game2048_BoardSize" xml:space="preserve">
+    <value>Розмір поля</value>
+  </data>
+  <data name="LcdMod_Game2048_EndlessOn" xml:space="preserve">
+    <value>Нескінченний режим: увімк.</value>
+  </data>
+  <data name="LcdMod_Game2048_EndlessOff" xml:space="preserve">
+    <value>Нескінченний режим: вимк.</value>
   </data>
   <data name="LcdMod_Games_GameOver" xml:space="preserve">
     <value>Гру завершено</value>

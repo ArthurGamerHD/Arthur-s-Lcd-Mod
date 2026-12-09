@@ -6,6 +6,7 @@ using LcdMod.Server.Audio;
 using LcdMod.Common.Config;
 using LcdMod.Common.Helpers;
 using LcdMod.Common.Networking;
+using LcdMod.Server.Games;
 using LcdMod.Server.Images;
 using LcdMod.Server.Modules.RoomEnvironment;
 using LcdMod.Common.Images;
@@ -31,6 +32,8 @@ namespace LcdMod.Server
         readonly AudioBroadcastServerService _audioBroadcast;
         readonly GridImageServerService _images;
         readonly DroplineBridge _dropline = new DroplineBridge();
+        readonly GameControlServerService _gameControl = new GameControlServerService();
+        readonly DoomSyncServerService _doomSync;
 
         public LcdModServerComponent(LcdModSessionComponent session)
         {
@@ -40,6 +43,7 @@ namespace LcdMod.Server
             RoomEnvironment = new GridRoomEnvironmentServerModule();
             _audioBroadcast = new AudioBroadcastServerService();
             _images = new GridImageServerService(() => _trackedGrids.Values);
+            _doomSync = new DoomSyncServerService(_gameControl);
         }
 
         public GridRoomEnvironmentServerModule RoomEnvironment { get; }
@@ -53,6 +57,8 @@ namespace LcdMod.Server
         public void UnloadData()
         {
             _audioBroadcast.Unload();
+            _doomSync.Unload();
+            _gameControl.Unload();
             _npcMarket.UnloadData();
             _dropline.UnloadData();
             RoomEnvironment.Unload();
@@ -209,6 +215,30 @@ namespace LcdMod.Server
         }
 
         
+        [NetworkCallback(typeof(PacketDoomSync), NetworkCallbackFilter.FromClient | NetworkCallbackFilter.IsServer)]
+        public void HandleDoomSync(ReceivedPacketEventArgs args)
+        {
+            _doomSync.Handle(args.SenderId, args.UnWrap<PacketDoomSync>());
+        }
+
+        public void HandleLocalDoomSync(PacketDoomSync packet)
+        {
+            var player = MyAPIGateway.Session.Player;
+            _doomSync.Handle(player?.SteamUserId ?? MyAPIGateway.Multiplayer.MyId, packet);
+        }
+
+        [NetworkCallback(typeof(PacketGameControl), NetworkCallbackFilter.FromClient | NetworkCallbackFilter.IsServer)]
+        public void HandleGameControl(ReceivedPacketEventArgs args)
+        {
+            _gameControl.Handle(args.SenderId, args.UnWrap<PacketGameControl>());
+        }
+
+        public void HandleLocalGameControl(PacketGameControl packet)
+        {
+            var player = MyAPIGateway.Session.Player;
+            _gameControl.Handle(player?.SteamUserId ?? MyAPIGateway.Multiplayer.MyId, packet);
+        }
+
         [NetworkCallback(typeof(PacketRequestMediaPlayerCommand), NetworkCallbackFilter.FromClient | NetworkCallbackFilter.IsServer)]
         public void HandleRequestMediaPlayerCommand(ReceivedPacketEventArgs args)
         {

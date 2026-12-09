@@ -241,6 +241,12 @@
     <data name="LcdMod_EightBallPool_CheatModeOff" xml:space="preserve">
     <value>Tryb oszustw: WYŁ.</value>
   </data>
+    <data name="LcdMod_EightBallPool_BounceGuideOn" xml:space="preserve">
+    <value>Podgląd odbicia: WŁ.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_BounceGuideOff" xml:space="preserve">
+    <value>Podgląd odbicia: WYŁ.</value>
+  </data>
     <data name="LcdMod_EightBallPool_PlayerBreak" xml:space="preserve">
     <value>Gracz {0} rozbija.</value>
   </data>
@@ -289,6 +295,9 @@
     <data name="LcdMod_EightBallPool_HitOpponentFirst" xml:space="preserve">
     <value>najpierw trafił bilę przeciwnika.</value>
   </data>
+    <data name="LcdMod_EightBallPool_NoRailAfterContact" xml:space="preserve">
+    <value>po kontakcie żadna bila nie dotknęła bandy.</value>
+    </data>
     <data name="LcdMod_EightBallPool_AwardFreeBall" xml:space="preserve">
     <value> Gracz {0} otrzymuje {1} za darmo.</value>
   </data>
@@ -312,6 +321,144 @@
   </data>
     <data name="LcdMod_EightBallPool_CueBallInHand" xml:space="preserve">
     <value>Gracz {0}, biała bila w ręku: umieść ją w podświetlonym półokręgu.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_Rules" xml:space="preserve">
+    <value>Zasady: {0}</value>
+  </data>
+    <data name="LcdMod_EightBallPool_RulesBrazilianEightBall" xml:space="preserve">
+    <value>Brazylijska ósemka</value>
+  </data>
+    <data name="LcdMod_EightBallPool_RulesInternational" xml:space="preserve">
+    <value>Międzynarodowa ósemka</value>
+  </data>
+    <data name="LcdMod_EightBallPool_CueBallInHandAnywhere" xml:space="preserve">
+    <value>Gracz {0}, biała bila w ręku: umieść ją w dowolnym miejscu stołu.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_FoulBallInHand" xml:space="preserve">
+    <value>Faul: {0} Gracz {1}, biała bila w ręku: umieść ją w dowolnym miejscu stołu.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_RulesBritishPool" xml:space="preserve">
+    <value>Pool brytyjski</value>
+  </data>
+    <data name="LcdMod_EightBallPool_RulesSixRedSnooker" xml:space="preserve">
+    <value>Snooker z 6 czerwonymi</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerPoints" xml:space="preserve">
+    <value>{0} pkt</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerOnRed" xml:space="preserve">
+    <value>Gracz {0} gra na czerwoną.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerOnColour" xml:space="preserve">
+    <value>Gracz {0} gra na kolor.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerOnBall" xml:space="preserve">
+    <value>Gracz {0} gra na {1}.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerScored" xml:space="preserve">
+    <value>Gracz {0} zdobywa {1} i gra dalej.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerFoul" xml:space="preserve">
+    <value>Faul: {0} {1} pkt dla gracza {2}.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerHitFirst" xml:space="preserve">
+    <value>najpierw trafił {0}.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerPotted" xml:space="preserve">
+    <value>wbił {0}.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_WinSnooker" xml:space="preserve">
+    <value>Gracz {0} wygrywa {1} do {2}.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerRespotBlack" xml:space="preserve">
+    <value>Remis: czarna wraca na swój punkt. Gracz {0} gra z pola D.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerRed" xml:space="preserve">
+    <value>czerwoną</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerYellow" xml:space="preserve">
+    <value>żółtą</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerGreen" xml:space="preserve">
+    <value>zieloną</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerBrown" xml:space="preserve">
+    <value>brązową</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerBlue" xml:space="preserve">
+    <value>niebieską</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerPink" xml:space="preserve">
+    <value>różową</value>
+  </data>
+    <data name="LcdMod_EightBallPool_SnookerBlack" xml:space="preserve">
+    <value>czarną</value>
+  </data>
+    <data name="LcdMod_EightBallPool_RulesBrazilianSinuca" xml:space="preserve">
+    <value>Brazylijska sinuca</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaRed" xml:space="preserve">
+    <value>czerwoną</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaOpening" xml:space="preserve">
+    <value>Gracz {0} rozpoczyna: traf czerwoną, nie wbijając jej.</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaChoose" xml:space="preserve">
+    <value>Gracz {0}: kliknij bilę, aby ją zapowiedzieć ({1} to wolne uderzenie, każda inna to uderzenie karne).</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaFreeShot" xml:space="preserve">
+    <value>Gracz {0}: wolne uderzenie na {1}.</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaPenaltyShot" xml:space="preserve">
+    <value>Gracz {0}: uderzenie karne na {1}.</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaSecondFree" xml:space="preserve">
+    <value>Gracz {0}: drugie wolne uderzenie, kliknij dowolną bilę, aby ją zapowiedzieć.</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaPenaltyMissed" xml:space="preserve">
+    <value>chybił uderzenia karnego.</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaOpeningPotted" xml:space="preserve">
+    <value>wbił czerwoną przy rozbiciu.</value>
+    </data>
+    <data name="LcdMod_EightBallPool_SinucaMissed" xml:space="preserve">
+    <value>Gracz {0} chybił: {1}.</value>
+    </data>
+    <data name="LcdMod_EightBallPool_RulesStraight" xml:space="preserve">
+    <value>Straight</value>
+  </data>
+    <data name="LcdMod_EightBallPool_RulesEvenOdd" xml:space="preserve">
+    <value>Parzyste-nieparzyste</value>
+  </data>
+    <data name="LcdMod_EightBallPool_GroupReds" xml:space="preserve">
+    <value>czerwone</value>
+  </data>
+    <data name="LcdMod_EightBallPool_GroupYellows" xml:space="preserve">
+    <value>żółte</value>
+  </data>
+    <data name="LcdMod_EightBallPool_GroupOdds" xml:space="preserve">
+    <value>nieparzyste</value>
+  </data>
+    <data name="LcdMod_EightBallPool_GroupEvens" xml:space="preserve">
+    <value>parzyste</value>
+  </data>
+    <data name="LcdMod_EightBallPool_BallNameRed" xml:space="preserve">
+    <value>czerwoną bilę</value>
+  </data>
+    <data name="LcdMod_EightBallPool_BallNameYellow" xml:space="preserve">
+    <value>żółtą bilę</value>
+  </data>
+    <data name="LcdMod_EightBallPool_PocketedOpponentBallPlain" xml:space="preserve">
+    <value>wbił bilę przeciwnika.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_WinStraight" xml:space="preserve">
+    <value>Gracz {0} wygrywa z {1} bilami.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_WinGroupCleared" xml:space="preserve">
+    <value>Gracz {0} wygrywa, wbijając wszystkie swoje bile.</value>
+  </data>
+    <data name="LcdMod_EightBallPool_WinLastBallFoul" xml:space="preserve">
+    <value>Gracz {0} wygrywa. Gracz {1} sfaulował przy swojej ostatniej bili.</value>
   </data>
     <data name="LcdMod_EightBallPool_TableClearedNewRack" xml:space="preserve">
     <value>Stół wyczyszczony. Otwórz menu, aby ustawić nowy trójkąt.</value>
@@ -688,6 +835,12 @@ Poczekamy chwilę, a następnie uruchomimy ją ponownie za ciebie.</value>
   </data>
   <data name="LcdMod_Ftue_RadarCamera_Line2" xml:space="preserve">
     <value>Przewiń, aby powiększyć lub pomniejszyć mapę radaru.</value>
+  </data>
+  <data name="LcdMod_Ftue_Game2048Controls_Line1" xml:space="preserve">
+    <value>Kliknij planszę, aby przejąć sterowanie, i przesuwaj kafelki strzałkami lub WASD.</value>
+  </data>
+  <data name="LcdMod_Ftue_Game2048Controls_Line2" xml:space="preserve">
+    <value>Naciśnij Esc, aby oddać sterowanie.</value>
   </data>
   <data name="LcdMod_MediaPlayer_Title" xml:space="preserve">
     <value>Odtwarzacz multimedialny - (eksperymentalny)</value>
@@ -1541,6 +1694,24 @@ Poczekamy chwilę, a następnie uruchomimy ją ponownie za ciebie.</value>
   </data>
   <data name="LcdMod_Games_NewGamePrompt" xml:space="preserve">
     <value>Rozpocząć nową grę? Bieżąca gra zostanie utracona.</value>
+  </data>
+  <data name="LcdMod_Games_ControlBusy" xml:space="preserve">
+    <value>Inny gracz steruje tą sesją.</value>
+  </data>
+  <data name="LcdMod_Game2048_Score" xml:space="preserve">
+    <value>Wynik</value>
+  </data>
+  <data name="LcdMod_Game2048_YouWon" xml:space="preserve">
+    <value>Wygrana!</value>
+  </data>
+  <data name="LcdMod_Game2048_BoardSize" xml:space="preserve">
+    <value>Rozmiar planszy</value>
+  </data>
+  <data name="LcdMod_Game2048_EndlessOn" xml:space="preserve">
+    <value>Tryb nieskończony: wł.</value>
+  </data>
+  <data name="LcdMod_Game2048_EndlessOff" xml:space="preserve">
+    <value>Tryb nieskończony: wył.</value>
   </data>
   <data name="LcdMod_Games_GameOver" xml:space="preserve">
     <value>Koniec gry</value>

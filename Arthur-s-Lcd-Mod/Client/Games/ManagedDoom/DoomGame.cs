@@ -3,20 +3,23 @@ using System.Collections.Generic;
 using Acrux.Core.Input;
 using LcdMod.Client.Apps;
 using LcdMod.Client.Gui.Styling;
+using LcdMod.Client.Games;
 using LcdMod.Client.SurfaceScripts;
 using ManagedDoom.SE;
+using IMyInput = VRage.ModAPI.IMyInput;
 using VRage.Game.GUI.TextPanel;
 using VRageMath;
 
 namespace LcdMod.Client.Games.ManagedDoom
 {
     /// <summary>The Doom engine hosted by the shared Games surface and its retained view.</summary>
-    internal sealed class DoomGame : IGame, IDisposable
+    internal sealed class DoomGame : IControllableGame, IDisposable
     {
         static readonly IReadOnlyList<GameRegion> NoRegions = new GameRegion[0];
         readonly GameSurfaceScript _script;
         ManagedDoomApp _engine;
         readonly GameThemeContext _theme;
+        readonly GameControl _control;
         RectangleF _frameBounds;
         bool _disposed;
         bool _failureDialogShown;
@@ -26,6 +29,7 @@ namespace LcdMod.Client.Games.ManagedDoom
             _script = script;
             _theme = new GameThemeContext(script);
             _engine = new ManagedDoomApp(script);
+            _control = new GameControl(script, this, () => _engine.TakeControl());
             script.SetGlobalMenu(new GlobalMenuEntry("DOOM", new List<GlobalMenuEntry>
             {
                 new GlobalMenuEntry("Play", (a, b) => OpenInput())
@@ -57,10 +61,13 @@ namespace LcdMod.Client.Games.ManagedDoom
         public void Update()
         {
             _engine.Update();
+            _control.Update();
+            if (_engine.ConsumeLostControl())
+                _control.Close();
             if (_failureDialogShown || string.IsNullOrEmpty(_engine.FailureMessage))
                 return;
 
-            DoomInputScreen.CloseFor(this);
+            _control.Close();
             _engine.Close();
             _failureDialogShown = _script.ShowDoomFailure(_engine.FailureMessage, Restart);
         }
@@ -69,7 +76,7 @@ namespace LcdMod.Client.Games.ManagedDoom
         {
             if (_disposed)
                 return;
-            DoomInputScreen.CloseFor(this);
+            _control.Close();
             _engine.Close();
             _engine = new ManagedDoomApp(_script);
             _frameBounds = default(RectangleF);
@@ -93,16 +100,37 @@ namespace LcdMod.Client.Games.ManagedDoom
 
         void OpenInput()
         {
-            if (!_disposed && _engine.Input != null)
-                DoomInputScreen.OpenFor(_script, this, _engine.Input);
+            if (_disposed || _engine.Input == null)
+                return;
+            _control.Open();
         }
+
+        public void HandleControlInput(IMyInput input, bool cursorVisible, IList<char> typed)
+        {
+            var doomInput = _engine.Input;
+            if (doomInput == null)
+                return;
+            doomInput.CaptureScreenInput(cursorVisible);
+            if (doomInput.IsSaveNameEditing)
+                doomInput.QueueTypedCharacters(typed);
+        }
+
+        public void ControlPointerPressed(Vector2 position)
+        {
+            int x;
+            int y;
+            if (_engine.Input != null && TryMapPointer(position, out x, out y))
+                _engine.Input.QueuePointerClick(x, y);
+        }
+
+        public void ControlScreenClosed() => _engine.Input?.ClearCapturedInput();
 
         public void Dispose()
         {
             if (_disposed)
                 return;
             _disposed = true;
-            DoomInputScreen.CloseFor(this);
+            _control.Dispose();
             _engine.Close();
         }
     }

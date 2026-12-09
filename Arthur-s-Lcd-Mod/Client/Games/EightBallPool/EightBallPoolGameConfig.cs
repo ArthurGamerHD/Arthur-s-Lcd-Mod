@@ -25,5 +25,12 @@ namespace LcdMod.Client.Games.EightBallPool
         [ProtoMember(18)] public int LastPlayer { get; set; }
         [ProtoMember(19)] public bool CheatMode { get; set; }
         [ProtoMember(20)] public int[] CaptureOrder { get; set; }
+        [ProtoMember(21)] public bool BounceGuide { get; set; }
+        [ProtoMember(22)] public int Rules { get; set; }
+        [ProtoMember(23)] public int[] SnookerScores { get; set; }
+        [ProtoMember(24)] public bool SnookerOnColour { get; set; }
+        [ProtoMember(25)] public int SinucaPhase { get; set; }
+        [ProtoMember(26)] public int SinucaCalled { get; set; }
+        [ProtoMember(27)] public bool ShotRailAfterContact { get; set; }
     }
 }

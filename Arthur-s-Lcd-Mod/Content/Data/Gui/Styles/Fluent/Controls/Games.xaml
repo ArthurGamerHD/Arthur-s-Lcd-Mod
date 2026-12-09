@@ -44,4 +44,21 @@
   <Style Selector="games|GameMenuBar MenuItem TextBlock.menu-header">
     <Setter Property="Foreground" Value="{DynamicResource onAccentColor}" />
   </Style>
+  <!-- By class, not under games|GameMenuBar: dropdown items are in the menu's overlay, not among its children. -->
+  <Style Selector="MenuItem.game-menu">
+    <Setter Property="Padding" Value="{DynamicResource gameMenuItemPadding}" />
+  </Style>
+  <Style Selector="MenuItem.game-menu TextBlock.menu-header">
+    <Setter Property="FontSize" Value="{DynamicResource gameMenuFontSize}" />
+  </Style>
+  <Style Selector="MenuItem.game-menu Border.menu-icon-host">
+    <Setter Property="Width" Value="{DynamicResource gameMenuIconSize}" />
+    <Setter Property="Height" Value="{DynamicResource gameMenuIconSize}" />
+    <Setter Property="Margin" Value="{DynamicResource gameMenuIconMargin}" />
+  </Style>
+  <Style Selector="MenuItem.game-menu Border.menu-arrow">
+    <Setter Property="Width" Value="{DynamicResource gameMenuArrowSize}" />
+    <Setter Property="Height" Value="{DynamicResource gameMenuArrowSize}" />
+    <Setter Property="Margin" Value="{DynamicResource gameMenuArrowMargin}" />
+  </Style>
 </Styles>

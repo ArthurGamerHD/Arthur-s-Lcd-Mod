@@ -47,12 +47,12 @@ namespace LcdMod.Client.SurfaceScripts
                 {
                     Key = (long)GameEnum.Chess,
                     Value = MyStringId.GetOrCompute(MOD_PREFIX + "Chess")
-                }/*,
+                },
                 new MyTerminalControlComboBoxItem
                 {
                     Key = (long)GameEnum.Game2048,
-                    Value = VRage.Utils.MyStringId.GetOrCompute("2048")
-                }*/,
+                    Value = MyStringId.GetOrCompute("2048")
+                },
                 new MyTerminalControlComboBoxItem
                 {
                 Key = (long)GameEnum.Minesweeper,
@@ -119,7 +119,7 @@ namespace LcdMod.Client.SurfaceScripts
                 _viewApp.ViewModel.Reveal(CurrentFrame);
         }
 
-        internal void HideDoomCursor()
+        internal void HideControlCursor()
         {
             ResetPointerButtonInput();
             CursorPosition = new Vector2(float.NaN, float.NaN);
@@ -216,6 +216,11 @@ namespace LcdMod.Client.SurfaceScripts
                 case GameEnum.EightBallPool:
                 {
                     _currentGame = new EightBallPoolGame(Surface as IMyTextSurface, this);
+                    break;
+                }
+                case GameEnum.Game2048:
+                {
+                    _currentGame = new LcdMod.Client.Games.Game2048.Game2048Game(Surface as IMyTextSurface, this);
                     break;
                 }
                 case GameEnum.Doom:

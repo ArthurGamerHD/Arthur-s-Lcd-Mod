@@ -1,5 +1,6 @@
 using Acrux.Styling;
 using LcdMod.Client.Apps.Views;
+using LcdMod.Client.Games.ManagedDoom;
 
 namespace LcdMod.Client.Apps.Games
 {

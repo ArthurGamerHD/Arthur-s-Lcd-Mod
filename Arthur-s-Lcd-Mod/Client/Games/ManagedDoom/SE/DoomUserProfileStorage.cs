@@ -18,6 +18,8 @@ namespace ManagedDoom.SE
         internal const string VirtualDirectory = "profile";
 
         static readonly DoomVirtualFileSystem Files = new DoomVirtualFileSystem();
+        // Multiplayer snapshots ride on Doom's save format but must never reach the player's profile archive.
+        static readonly Dictionary<string, byte[]> TransientFiles = new Dictionary<string, byte[]>();
         static volatile bool _loaded;
         static long _lastFailedRevision = -1;
 
@@ -46,11 +48,21 @@ namespace ManagedDoom.SE
 
         internal static bool Exists(string path)
         {
+            byte[] transient;
+            if (TryGetTransient(path, out transient))
+                return transient != null;
             return _loaded && Files.Exists(path);
         }
 
         internal static byte[] ReadAllBytes(string path)
         {
+            byte[] transient;
+            if (TryGetTransient(path, out transient))
+            {
+                if (transient == null)
+                    throw new InvalidOperationException("Missing transient Doom file " + path + ".");
+                return transient;
+            }
             EnsureLoaded();
             return Files.ReadAllBytes(path);
         }
@@ -76,6 +88,15 @@ namespace ManagedDoom.SE
 
         internal static void WriteAllBytes(string path, byte[] bytes)
         {
+            var name = GetFileName(path);
+            lock (TransientFiles)
+            {
+                if (TransientFiles.ContainsKey(name))
+                {
+                    TransientFiles[name] = bytes;
+                    return;
+                }
+            }
             EnsureLoaded();
             Files.WriteAllBytes(path, bytes);
         }
@@ -114,6 +135,30 @@ namespace ManagedDoom.SE
                     _lastFailedRevision = revision;
                 }
             }
+        }
+
+        /// <summary>Keeps files with this name in memory only, whatever directory Doom resolves them in.</summary>
+        internal static void RegisterTransient(string fileName)
+        {
+            lock (TransientFiles)
+            {
+                if (!TransientFiles.ContainsKey(fileName))
+                    TransientFiles.Add(fileName, null);
+            }
+        }
+
+        static bool TryGetTransient(string path, out byte[] bytes)
+        {
+            lock (TransientFiles)
+                return TransientFiles.TryGetValue(GetFileName(path), out bytes);
+        }
+
+        static string GetFileName(string path)
+        {
+            if (path == null)
+                return string.Empty;
+            var slash = Math.Max(path.LastIndexOf('/'), path.LastIndexOf('\\'));
+            return slash < 0 ? path : path.Substring(slash + 1);
         }
 
         static void EnsureLoaded()

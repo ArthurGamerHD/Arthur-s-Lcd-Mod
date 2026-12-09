@@ -373,5 +373,11 @@
             <SpritePath>Textures/Sprites/WaypointIcon.dds</SpritePath>
             <Selectable>false</Selectable>
         </LCDTextureDefinition>
+
+        <LCDTextureDefinition> <!-- 8-Ball Pool: table drawn under the balls; rails are 4% of the playfield width -->
+            <Id Type="LCDTextureDefinition" Subtype="PoolTable"/>
+            <SpritePath>Textures/Sprites/PoolTable.dds</SpritePath>
+            <Selectable>false</Selectable>
+        </LCDTextureDefinition>
     </LCDTextures>
 </Definitions>

@@ -6,6 +6,7 @@ using LcdMod.Client.Apps;
 using LcdMod.Client.Apps.Abstract;
 using LcdMod.Client.Apps.IntegrityMonitor;
 using LcdMod.Client.Apps.NpcMarket;
+using LcdMod.Client.Games.Game2048;
 using LcdMod.Client.Helpers;
 using LcdMod.Client.SurfaceScripts.Abstract;
 using LcdMod.Client.Terminal.Controls.Generic;
@@ -48,7 +49,8 @@ namespace LcdMod.Client.Ftue
                 CreateMediaPlayerVideosTip(),
                 CreateSensorsOrbitTip(),
                 CreateSensorsCamerasTip(),
-                CreateSensorsFirstPersonTip()
+                CreateSensorsFirstPersonTip(),
+                CreateGame2048ControlsTip()
             };
         }
 
@@ -408,6 +410,23 @@ namespace LcdMod.Client.Ftue
                 Action handler = () => CompleteSafely(surface, complete);
                 app.ViewToggled += handler;
                 return () => app.ViewToggled -= handler;
+            };
+            return tip;
+        }
+
+        static FtueTip CreateGame2048ControlsTip()
+        {
+            var tip = CreateAppInputHint<Game2048Game>(
+                "game2048.controls",
+                Loc("Game2048Controls_Line1"),
+                Loc("Game2048Controls_Line2"));
+            tip.Placement = HintPlacement.Bottom;
+            tip.ActivationCondition = (surface, app) => !app.IsGameOver;
+            tip.CompletionBinder = (surface, app, complete) =>
+            {
+                Action handler = () => CompleteSafely(surface, complete);
+                app.Moved += handler;
+                return () => app.Moved -= handler;
             };
             return tip;
         }

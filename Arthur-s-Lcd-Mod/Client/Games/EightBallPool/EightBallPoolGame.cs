@@ -18,7 +18,7 @@ using IMyTextSurface = Sandbox.ModAPI.Ingame.IMyTextSurface;
 
 namespace LcdMod.Client.Games.EightBallPool
 {
-    public sealed class EightBallPoolGame : IGame
+    public sealed partial class EightBallPoolGame : IGame, IGameDragInput, IDisposable
     {
         const string CUSTOM_DATA_KEY = "EightBallPool";
         const int BALL_COUNT = 16;
@@ -38,15 +38,21 @@ namespace LcdMod.Client.Games.EightBallPool
         const float POCKET_ATTRACTION_EXTRA_PULL = MAX_SHOT_SPEED * 0.012f;
         const float POCKET_SHRINK_STEP = 1f / 14f;
         const int MAX_PHYSICS_STEPS = 4;
+        const int MAX_SUBSTEPS = 8;
         const float STRIPE_BAND_RATIO = 0.42f;
         const int PLAYER_ONE = 1;
         const int PLAYER_TWO = 2;
-        const int GROUP_OPEN = 0;
-        const int GROUP_SOLIDS = 1;
-        const int GROUP_STRIPES = 2;
+        const int GROUP_OPEN = PoolRules.GROUP_OPEN;
+        const int GROUP_SOLIDS = PoolRules.GROUP_FIRST;
+        const int GROUP_STRIPES = PoolRules.GROUP_SECOND;
         const float CUE_SPAWN_X = 0.25f;
+        const float RACK_APEX_X = 0.70f;
         const float CUE_SPAWN_Y = TABLE_HEIGHT * 0.5f;
         const float CUE_RESPAWN_RADIUS = 0.126f;
+        // The PoolTable texture is drawn with rails this fraction of the playfield width, so it scales with no slack.
+        const float RAIL_RATIO = 0.04f;
+
+        internal EightBallPoolViewModel Hud { get; } = new EightBallPoolViewModel();
 
         readonly IMyTextSurface _panel;
         readonly GameSurfaceScript _script;
@@ -54,6 +60,9 @@ namespace LcdMod.Client.Games.EightBallPool
         readonly Ball[] _balls = new Ball[BALL_COUNT];
         readonly int[] _capturedBy = new int[BALL_COUNT];
         readonly List<int> _captureOrder = new List<int>(BALL_COUNT);
+        PoolRules _rules = PoolRules.BrazilianEightBall;
+        readonly List<int> _playerOneBalls = new List<int>(BALL_COUNT);
+        readonly List<int> _playerTwoBalls = new List<int>(BALL_COUNT);
         readonly bool[] _shotStartPocketed = new bool[BALL_COUNT];
         readonly List<int> _shotPocketedBalls = new List<int>(BALL_COUNT);
         readonly float[] _pocketShrinkScales = new float[BALL_COUNT];
@@ -82,8 +91,6 @@ namespace LcdMod.Client.Games.EightBallPool
         readonly Color _bevelLight = new Color(120, 127, 135);
         readonly Color _bevelDark = new Color(39, 46, 53);
         readonly Color _pocketColor = new Color(5, 5, 5);
-        readonly Color _textColor = new Color(236, 240, 241);
-        readonly Color _shadowColor = new Color(0, 0, 0, 160);
         readonly Color _cueWoodColor = new Color(194, 156, 102);
         readonly Color _cueWoodAccentColor = new Color(124, 84, 48);
         readonly Color _cueGripColor = new Color(42, 22, 14);
@@ -100,15 +107,13 @@ namespace LcdMod.Client.Games.EightBallPool
         };
 
         RectangleF _viewBox;
-        RectangleF _headerRect;
         RectangleF _tableOuterRect;
         RectangleF _playRect;
-        RectangleF _footerRect;
-        RectangleF _powerMeterRect;
-        bool _widePlayerLayout;
+        RectangleF _tableArea;
+        float _layoutScale;
+        float _layoutFontScale;
         float _railThickness;
         float _ballScreenRadius;
-        float _fontScale;
         long _lastPhysicsFrame;
         bool _cueBallInHand;
         bool _wasMoving;
@@ -116,6 +121,8 @@ namespace LcdMod.Client.Games.EightBallPool
         bool _selfUpdateQueued;
         bool _shotInProgress;
         bool _shotCueBallPocketed;
+        // Some ball reached a cushion after the cue ball's first contact.
+        bool _shotRailAfterContact;
         bool _gameOver;
         bool _cheatMode;
         int _shotCount;
@@ -128,6 +135,11 @@ namespace LcdMod.Client.Games.EightBallPool
         string _lastStatusMessage = string.Empty;
         static readonly IReadOnlyList<GameRegion> NoRegions = new GameRegion[0];
         Vector2? _pointer;
+        bool _dragging;
+        bool _dragMoved;
+        bool _dragPullsBack;
+        Vector2 _dragStart;
+        Vector2 _dragDirection;
 
         public GameSurfaceScript.GameEnum Id => GameSurfaceScript.GameEnum.EightBallPool;
 
@@ -144,6 +156,7 @@ namespace LcdMod.Client.Games.EightBallPool
             _panel = panel;
             _script = script;
             _themeContext = new GameThemeContext(script);
+            for (var i = 0; i < BALL_COUNT; i++) ResetBallSpin(i);
             InitializeBallNumbers();
             ReloadProgram();
             BuildGlobalMenu();
@@ -159,8 +172,23 @@ namespace LcdMod.Client.Games.EightBallPool
             _script.SetGlobalMenu(new GlobalMenuEntry(MOD_PREFIX + "EightBallPool", new List<GlobalMenuEntry>
             {
                 new GlobalMenuEntry(MOD_PREFIX + "NewGame", delegate { ShowNewGameMessageBox(); }),
-                new GlobalMenuEntry(MOD_PREFIX + "RackBalls", delegate { RackObjectBalls(); ResetMatchState(true); Save(); }),
+                new GlobalMenuEntry(MOD_PREFIX + "RackBalls", delegate { RackObjectBalls(); _shotCount = 0; ResetMatchState(true); Save(); }),
                 new GlobalMenuEntry(MOD_PREFIX + "ResetCueBall", delegate { ResetCueBall(); Save(); }),
+                new GlobalMenuEntry
+                {
+                    MenuItem = FormatLoc(MOD_PREFIX + "EightBallPool_Rules", Loc(MOD_PREFIX + _rules.NameKey)),
+                    Children = BuildRulesMenu()
+                },
+                new GlobalMenuEntry
+                {
+                    MenuItem = Loc(_bounceGuide ? MOD_PREFIX + "EightBallPool_BounceGuideOn" : MOD_PREFIX + "EightBallPool_BounceGuideOff"),
+                    OnClick = delegate
+                    {
+                        _bounceGuide = !_bounceGuide;
+                        BuildGlobalMenu();
+                        Save();
+                    }
+                },
                 new GlobalMenuEntry
                 {
                     MenuItem = Loc(_cheatMode ? MOD_PREFIX + "EightBallPool_CheatModeOn" : MOD_PREFIX + "EightBallPool_CheatModeOff"),
@@ -172,6 +200,32 @@ namespace LcdMod.Client.Games.EightBallPool
                     }
                 }
             }));
+        }
+
+        List<GlobalMenuEntry> BuildRulesMenu()
+        {
+            var entries = new List<GlobalMenuEntry>();
+            foreach (var rules in PoolRules.AllRules)
+            {
+                var choice = rules;
+                entries.Add(new GlobalMenuEntry(MOD_PREFIX + choice.NameKey, delegate { ChangeRules(choice); }));
+            }
+            return entries;
+        }
+
+        // Groups, captures and fouls mean different things under each ruleset, so a switch racks a new game.
+        void ChangeRules(PoolRules rules)
+        {
+            if (ReferenceEquals(rules, _rules)) return;
+            Action apply = delegate
+            {
+                _rules = rules;
+                NewGame();
+                BuildGlobalMenu();
+                Save();
+            };
+            if (_gameOver || _shotCount == 0) apply();
+            else _script.ConfirmNewGame(apply);
         }
 
         void ShowNewGameMessageBox()
@@ -220,12 +274,16 @@ namespace LcdMod.Client.Games.EightBallPool
         public List<MySprite> GetSprites()
         {
             _sprites.Clear();
-            if (_viewBox != _script.GameViewBox || _playRect.Width <= 0f) BakeLayout();
-            DrawTable(_sprites);
-            DrawAimGuide(_sprites);
-            DrawBalls(_sprites);
-            DrawHud(_sprites);
-            DrawFooter(_sprites);
+            if (_viewBox != _script.GameViewBox || _tableArea != Hud.TableArea || _layoutScale != SurfaceScale ||
+                _layoutFontScale != SurfaceFontScale || _playRect.Width <= 0f) BakeLayout();
+            if (!DrawBoardTextures(_sprites))
+            {
+                DrawTable(_sprites);
+                DrawAimGuide(_sprites);
+                DrawBalls(_sprites);
+            }
+            DrawSinucaCalledRing(_sprites);
+            UpdateHud();
             return _sprites;
         }
 
@@ -255,6 +313,8 @@ namespace LcdMod.Client.Games.EightBallPool
                 if (config == null || config.Positions == null || config.Velocities == null || config.Pocketed == null ||
                     config.Positions.Length != BALL_COUNT * 2 || config.Velocities.Length != BALL_COUNT * 2 ||
                     config.Pocketed.Length != BALL_COUNT) throw new Exception("Corrupted 8-ball pool table.");
+                _rules = PoolRules.FromId(config.Rules);
+                LoadSnookerState(config);
                 InitializeBallNumbers();
                 for (var i = 0; i < BALL_COUNT; i++)
                 {
@@ -273,7 +333,8 @@ namespace LcdMod.Client.Games.EightBallPool
                 _gameOver = config.GameOver;
                 _winner = config.Winner == PLAYER_ONE || config.Winner == PLAYER_TWO ? config.Winner : 0;
                 _cheatMode = config.CheatMode;
-                _lastStatusMessage = string.IsNullOrEmpty(config.LastStatusMessage) ? BuildTurnStatus() : config.LastStatusMessage;
+                _bounceGuide = config.BounceGuide;
+                _lastStatusMessage = string.IsNullOrEmpty(config.LastStatusMessage) ? (_rules.IsSinuca ? string.Empty : BuildTurnStatus()) : config.LastStatusMessage;
                 ReconcileCapturedBalls();
                 ClearPocketShrinkAnimations();
 
@@ -284,6 +345,7 @@ namespace LcdMod.Client.Games.EightBallPool
                 _shotInProgress = config.ShotInProgress;
                 _shotCueBallPocketed = config.ShotCueBallPocketed;
                 _firstHitBall = config.FirstHitBall;
+                _shotRailAfterContact = config.ShotRailAfterContact;
 
                 if (config.ShotStartPocketed != null && config.ShotStartPocketed.Length == BALL_COUNT)
                 {
@@ -303,6 +365,7 @@ namespace LcdMod.Client.Games.EightBallPool
                 {
                     _shotCueBallPocketed = false;
                     _firstHitBall = -1;
+                    _shotRailAfterContact = false;
                     for (var i = 0; i < BALL_COUNT; i++) _shotStartPocketed[i] = _balls[i].Pocketed;
                     _shotPocketedBalls.Clear();
                 }
@@ -369,10 +432,17 @@ namespace LcdMod.Client.Games.EightBallPool
                 ShotInProgress = _shotInProgress,
                 ShotCueBallPocketed = _shotCueBallPocketed,
                 FirstHitBall = _firstHitBall,
+                ShotRailAfterContact = _shotRailAfterContact,
                 ShotStartPocketed = shotStartPocketed,
                 ShotPocketedBalls = shotPocketedBalls,
                 LastPlayer = _lastPlayer,
                 CheatMode = _cheatMode,
+                BounceGuide = _bounceGuide,
+                Rules = _rules.Id,
+                SnookerScores = (int[])_snookerScores.Clone(),
+                SnookerOnColour = _snookerOnColour,
+                SinucaPhase = (int)_sinucaPhase,
+                SinucaCalled = _sinucaCalled,
                 CaptureOrder = captureOrder
             };
         }
@@ -398,15 +468,21 @@ namespace LcdMod.Client.Games.EightBallPool
             _balls[CUE_BALL].Velocity = Vector2.Zero;
             _balls[CUE_BALL].Pocketed = false;
             ClearPocketShrinkAnimation(CUE_BALL);
+            ResetBallSpin(CUE_BALL);
             _cueBallInHand = false;
             MoveCueBallToNearestLegalSpot();
         }
 
         void RackObjectBalls()
         {
-            int[] rackOrder = { 1, 10, 3, 12, 8, 14, 5, 2, 11, 6, 15, 7, 13, 4, 9 };
+            if (_rules.IsSnooker)
+            {
+                RackSnooker();
+                return;
+            }
+            int[] rackOrder = { 1, 10, 3, 12, 8, 14, 5, 2, 11, 6, 15, 7, 13, 9, 4 };
             var gap = BALL_RADIUS * 2.08f;
-            var startX = 0.70f;
+            var startX = RACK_APEX_X;
             var centerY = TABLE_HEIGHT * 0.5f;
             var order = 0;
             for (var row = 0; row < 5; row++)
@@ -420,59 +496,50 @@ namespace LcdMod.Client.Games.EightBallPool
                     _balls[number].Velocity = Vector2.Zero;
                     _balls[number].Pocketed = false;
                     ClearPocketShrinkAnimation(number);
+                    ResetBallSpin(number);
                 }
             }
+
+            // A ball the ruleset leaves out starts in a pocket, never drawn and never counted.
+            for (var i = 1; i < BALL_COUNT; i++)
+                if (!_rules.HasBall(i)) _balls[i].Pocketed = true;
         }
 
         void BakeLayout()
         {
             _viewBox = _script.GameViewBox;
             if (_viewBox.Width <= 0f || _viewBox.Height <= 0f) return;
-            var headerHeight = Math.Max(32f, Math.Min(_viewBox.Height * 0.16f, 68f));
-            var gap = Math.Max(4f, _viewBox.Height * 0.015f);
-            _widePlayerLayout = _viewBox.Width > _viewBox.Height * 1.5f;
+            _layoutScale = SurfaceScale;
+            _layoutFontScale = SurfaceFontScale;
+            Hud.SetScale(_layoutScale, _layoutFontScale);
+            var wide = _viewBox.Width > _viewBox.Height * 1.5f;
+            var sidePanelWidth = Math.Min(_viewBox.Width * 0.45f, MathHelper.Clamp(_viewBox.Width * 0.22f, 118f, 240f) * _layoutScale);
+            Hud.SetLayout(wide, wide ? sidePanelWidth : 0f);
 
-            var footerHeight = Math.Max(42f, Math.Min(_viewBox.Height * 0.18f, 76f));
-            var sidePanelWidth = _widePlayerLayout ? MathHelper.Clamp(_viewBox.Width * 0.22f, 118f, 240f) : 0f;
-            var maxOuterWidth = Math.Max(1f, _viewBox.Width * 0.96f - (_widePlayerLayout ? sidePanelWidth + gap : 0f));
-            var maxOuterHeight = _widePlayerLayout
-                ? Math.Max(1f, _viewBox.Height - headerHeight - gap * 2f)
-                : Math.Max(1f, _viewBox.Height - headerHeight - footerHeight - gap * 3f);
-            var railMinimum = Math.Min(8f, Math.Max(2f, Math.Min(maxOuterWidth, maxOuterHeight) * 0.08f));
-            var playWidth = Math.Min(maxOuterWidth / 1.08f, maxOuterHeight / (TABLE_HEIGHT + 0.08f));
+            // Until the interface has been laid out there is no slot yet; the whole view stands in for one frame.
+            _tableArea = Hud.TableArea;
+            var area = _tableArea.Width > 0f && _tableArea.Height > 0f ? _tableArea : _viewBox;
+            var playWidth = Math.Min(area.Width / (1f + RAIL_RATIO * 2f), area.Height / (TABLE_HEIGHT + RAIL_RATIO * 2f));
             playWidth = Math.Max(1f, playWidth);
-            for (var i = 0; i < 4; i++)
-            {
-                _railThickness = Math.Max(railMinimum, playWidth * 0.04f);
-                if (playWidth + _railThickness * 2f > maxOuterWidth)
-                    playWidth = Math.Max(1f, maxOuterWidth - _railThickness * 2f);
-                if (playWidth * TABLE_HEIGHT + _railThickness * 2f > maxOuterHeight)
-                    playWidth = Math.Max(1f, (maxOuterHeight - _railThickness * 2f) / TABLE_HEIGHT);
-            }
+            _railThickness = playWidth * RAIL_RATIO;
             var playHeight = playWidth * TABLE_HEIGHT;
             var outerWidth = playWidth + _railThickness * 2f;
             var outerHeight = playHeight + _railThickness * 2f;
-            var contentWidth = outerWidth + (_widePlayerLayout ? gap + sidePanelWidth : 0f);
-            contentWidth = Math.Min(_viewBox.Width * 0.96f, contentWidth);
-            var contentX = _viewBox.Center.X - contentWidth * 0.5f;
-
-            _headerRect = new RectangleF(contentX, _viewBox.Y, contentWidth, headerHeight);
-            var tableY = _headerRect.Bottom + gap;
-            if (_widePlayerLayout && outerHeight < maxOuterHeight)
-                tableY += (maxOuterHeight - outerHeight) * 0.5f;
-
-            _tableOuterRect = new RectangleF(contentX, tableY, outerWidth, outerHeight);
+            _tableOuterRect = new RectangleF(area.Center.X - outerWidth * 0.5f, area.Center.Y - outerHeight * 0.5f, outerWidth, outerHeight);
             _playRect = new RectangleF(_tableOuterRect.X + _railThickness, _tableOuterRect.Y + _railThickness, playWidth, playHeight);
-            _footerRect = _widePlayerLayout
-                ? new RectangleF(_tableOuterRect.Right + gap, _tableOuterRect.Y, sidePanelWidth, _tableOuterRect.Height)
-                : new RectangleF(_headerRect.X, _tableOuterRect.Bottom + gap, _headerRect.Width, footerHeight);
             _ballScreenRadius = BALL_RADIUS * _playRect.Width;
-            var meterWidth = Math.Min(_headerRect.Width * 0.34f, 180f);
-            var meterHeight = Math.Max(6f, _headerRect.Height * 0.12f);
-            _powerMeterRect = new RectangleF(_headerRect.Right - meterWidth, _headerRect.Bottom - meterHeight - 4f, meterWidth, meterHeight);
-            var textSize = _panel.MeasureStringInPixels(new StringBuilder("Shots: 000"), "White", 1f);
-            _fontScale = textSize.Y <= 0f ? 0.6f : MathHelper.Clamp(_headerRect.Height * 0.27f / textSize.Y, 0.35f, 0.9f);
         }
+
+        float SurfaceScale
+        {
+            get
+            {
+                var scale = _script.GeneralComponent.GetScale();
+                return scale > 0f ? scale : 1f;
+            }
+        }
+
+        float SurfaceFontScale => _panel.FontSize > 0f ? _panel.FontSize : 1f;
 
         public IReadOnlyList<GameRegion> Regions => NoRegions;
 
@@ -492,6 +559,102 @@ namespace LcdMod.Client.Games.EightBallPool
                 PlaceCueBallCheat();
         }
 
+        // Dragging aims without needing room on the table: pressed away from the cue ball, the shot keeps that
+        // direction; pressed on it, the ball is pulled back like a slingshot and goes the other way. Either way the
+        // strength is the cursor's distance from the ball, so the cursor may go forward, backward or off the table.
+        public void PointerPressed(Vector2 position)
+        {
+            _pointer = position;
+            _dragging = false;
+            if (!_playRect.Contains(position) || !CanAim()) return;
+            var offset = ScreenToTable(position) - _balls[CUE_BALL].Position;
+            var length = offset.Length();
+            _dragPullsBack = length < GetBallPhysicsRadius(CUE_BALL) * 1.5f;
+            _dragDirection = _dragPullsBack ? Vector2.Zero : offset / length;
+            _dragStart = position;
+            _dragMoved = false;
+            _dragging = true;
+        }
+
+        public void PointerDragged(Vector2 position)
+        {
+            _pointer = position;
+            if (_dragging && Vector2.Distance(position, _dragStart) > Math.Max(4f, _ballScreenRadius * 0.5f))
+                _dragMoved = true;
+        }
+
+        public bool PointerDragReleased(Vector2 position)
+        {
+            _pointer = position;
+            if (!_dragging || !_dragMoved)
+            {
+                _dragging = false;
+                return false;
+            }
+            var direction = Vector2.Zero;
+            var power = 0f;
+            float length;
+            // Read while the drag is still active: TryGetAim only uses the pinned direction during one.
+            var aimed = CanAim() && TryGetAim(out direction, out power, out length);
+            _dragging = false;
+            if (aimed)
+            {
+                _script.PlaySounds(AudioHelper.HudClick);
+                ShootCueBall(direction, power);
+            }
+            return true;
+        }
+
+        public void PointerDragCancelled()
+        {
+            _dragging = false;
+        }
+
+        bool CanAim()
+        {
+            return !_gameOver && !AreBallsMoving() && !_cueBallInHand && !_balls[CUE_BALL].Pocketed;
+        }
+
+        Vector2 ScreenToTable(Vector2 screen)
+        {
+            return new Vector2((screen.X - _playRect.X) / Math.Max(1f, _playRect.Width),
+                (screen.Y - _playRect.Y) / Math.Max(1f, _playRect.Height) * TABLE_HEIGHT);
+        }
+
+        // The shot the pointer currently sets up: a drag's, or else the one toward the cursor on the table.
+        // length is how far the guide reaches from the cue ball.
+        bool TryGetAim(out Vector2 direction, out float power, out float length)
+        {
+            direction = Vector2.Zero;
+            power = 0f;
+            length = 0f;
+            var cue = _balls[CUE_BALL].Position;
+            Vector2 offset;
+            if (_dragging && _dragMoved && _pointer.HasValue)
+            {
+                offset = ScreenToTable(_pointer.Value) - cue;
+                length = offset.Length();
+                if (_dragPullsBack)
+                {
+                    if (length < GetBallPhysicsRadius(CUE_BALL) * 1.5f) return false;
+                    direction = -offset / length;
+                }
+                else direction = _dragDirection;
+            }
+            else
+            {
+                Vector2 target;
+                if (!TryGetCursorTablePoint(out target)) return false;
+                offset = target - cue;
+                length = offset.Length();
+                if (length < GetBallPhysicsRadius(CUE_BALL) * 1.5f) return false;
+                direction = offset / length;
+            }
+            power = MathHelper.Clamp(length / 0.46f, 0f, 1f);
+            length = Math.Min(length, 0.52f);
+            return true;
+        }
+
         public PointerCursor CursorAt(Vector2 position)
         {
             if (!_playRect.Contains(position)) return PointerCursor.Arrow;
@@ -501,6 +664,7 @@ namespace LcdMod.Client.Games.EightBallPool
 
             Vector2 tablePoint;
             if (!TryGetCursorTablePoint(out tablePoint)) return PointerCursor.Hand;
+            if (_rules.IsSinuca && IsSinucaCallTarget(tablePoint)) return PointerCursor.Hand;
             if ((tablePoint - _balls[CUE_BALL].Position).Length() >= GetBallPhysicsRadius(CUE_BALL) * 1.5f)
                 return PointerCursor.None;
 
@@ -522,7 +686,11 @@ namespace LcdMod.Client.Games.EightBallPool
                 if (PlaceCueBall(tablePoint)) Save();
                 return;
             }
-            ShootCueBall(tablePoint);
+            if (_rules.IsSinuca && TryCallSinucaBall(tablePoint)) return;
+            Vector2 direction;
+            float power;
+            float length;
+            if (TryGetAim(out direction, out power, out length)) ShootCueBall(direction, power);
         }
 
         void PlaceCueBallCheat()
@@ -550,16 +718,15 @@ namespace LcdMod.Client.Games.EightBallPool
             return true;
         }
 
-        void ShootCueBall(Vector2 target)
+        void ShootCueBall(Vector2 direction, float power)
         {
-            if (_gameOver) return;
-            var cue = _balls[CUE_BALL];
-            if (cue.Pocketed) return;
-            var delta = target - cue.Position;
-            var length = delta.Length();
-            if (length < GetBallPhysicsRadius(CUE_BALL) * 1.5f) return;
-            var direction = delta / length;
-            var power = MathHelper.Clamp(length / 0.46f, 0.18f, 1f);
+            if (_gameOver || _balls[CUE_BALL].Pocketed) return;
+            if (_rules.IsSinuca && !BeginSinucaShot())
+            {
+                _script.PlaySounds(AudioHelper.HudUnable);
+                return;
+            }
+            power = MathHelper.Clamp(power, 0.18f, 1f);
             BeginShotTracking();
             _balls[CUE_BALL].Velocity = direction * (MAX_SHOT_SPEED * power);
             _shotCount++;
@@ -572,7 +739,7 @@ namespace LcdMod.Client.Games.EightBallPool
 
         bool PlaceCueBall(Vector2 tablePoint)
         {
-            var respawnRestricted = IsCueBallRespawning();
+            var respawnRestricted = IsCueBallRespawning() && !_rules.BallInHandAnywhere;
             if (respawnRestricted && !IsInCueRespawnZone(tablePoint))
             {
                 _script.PlaySounds(AudioHelper.HudUnable);
@@ -586,10 +753,12 @@ namespace LcdMod.Client.Games.EightBallPool
                 return false;
             }
 
+            var wasInHand = IsCueBallRespawning();
             _balls[CUE_BALL].Position = legalPosition;
             _balls[CUE_BALL].Velocity = Vector2.Zero;
             _balls[CUE_BALL].Pocketed = false;
             _cueBallInHand = false;
+            if (wasInHand && _rules.BallInHandAnywhere) _lastStatusMessage = BuildTurnStatus();
             return true;
         }
 
@@ -729,16 +898,22 @@ namespace LcdMod.Client.Games.EightBallPool
             for (var i = 0; i < BALL_COUNT; i++)
             {
                 if (_balls[i].Pocketed) continue;
-                _balls[i].Position += _balls[i].Velocity;
-                var centerInsidePocketHole = ApplyPocketCapture(i);
-                if (_balls[i].Pocketed) continue;
 
-                if (!centerInsidePocketHole)
+                // A hard shot travels about a ball radius per frame, enough to cross a pocket jaw (a third of that)
+                // between checks, so the move is split into steps no longer than a quarter radius.
+                var substeps = Math.Max(1, Math.Min(MAX_SUBSTEPS,
+                    (int)Math.Ceiling(_balls[i].Velocity.Length() / (GetBallPhysicsRadius(i) * 0.25f))));
+                for (var step = 0; step < substeps && !_balls[i].Pocketed; step++)
                 {
+                    // The pull toward a pocket's centre is tuned per frame, so only the last step applies it.
+                    var steer = step == substeps - 1;
+                    _balls[i].Position += _balls[i].Velocity / substeps;
+                    var centerInsidePocketHole = ApplyPocketCapture(i, steer);
+                    if (_balls[i].Pocketed || centerInsidePocketHole) continue;
                     ApplyRailBounce(i);
-                    ApplyPocketCapture(i);
-                    if (_balls[i].Pocketed) continue;
+                    ApplyPocketCapture(i, steer);
                 }
+                if (_balls[i].Pocketed) continue;
 
                 _balls[i].Velocity *= FRICTION;
                 if (_balls[i].Velocity.LengthSquared() < MIN_SPEED * MIN_SPEED) _balls[i].Velocity = Vector2.Zero;
@@ -765,6 +940,7 @@ namespace LcdMod.Client.Games.EightBallPool
 
             if (bounced)
             {
+                if (_shotInProgress && _firstHitBall > 0) _shotRailAfterContact = true;
                 _balls[index].Position = position;
                 _balls[index].Velocity = velocity;
                 _needsSaveWhenIdle = true;
@@ -839,11 +1015,10 @@ namespace LcdMod.Client.Games.EightBallPool
         {
             var transitionRadius = POCKET_TRANSITION_ZONE_RADIUS;
 
+            // Checked from both sides: the straight rails stop where these rounded jaws begin, so from the table side
+            // nothing else catches a ball that clips one.
             for (var i = 0; i < _pockets.Length; i++)
             {
-                if (!IsOnPocketSideOfMouth(position, i, ballRadius * 0.03f))
-                    continue;
-
                 Vector2 transitionLeft;
                 Vector2 transitionRight;
                 GetPocketTransitionZoneCenters(i, out transitionLeft, out transitionRight);
@@ -1035,7 +1210,7 @@ namespace LcdMod.Client.Games.EightBallPool
             return normal;
         }
         
-        bool ApplyPocketCapture(int index)
+        bool ApplyPocketCapture(int index, bool steer)
         {
             var ballRadius = GetBallPhysicsRadius(index);
 
@@ -1055,7 +1230,7 @@ namespace LcdMod.Client.Games.EightBallPool
                     return true;
                 }
 
-                ApplyPocketCenterBias(index, toCenter, distance, pocketRadius);
+                if (steer) ApplyPocketCenterBias(index, toCenter, distance, pocketRadius);
                 return true;
             }
 
@@ -1296,10 +1471,12 @@ namespace LcdMod.Client.Games.EightBallPool
             _shotInProgress = false;
             _shotCueBallPocketed = false;
             _firstHitBall = -1;
+            _shotRailAfterContact = false;
             _lastPlayer = PLAYER_ONE;
             for (var i = 0; i < BALL_COUNT; i++) _shotStartPocketed[i] = _balls[i].Pocketed;
             _shotPocketedBalls.Clear();
-            _lastStatusMessage = FormatLoc(MOD_PREFIX + "EightBallPool_PlayerBreak", PLAYER_ONE);
+            ResetSnookerState();
+            _lastStatusMessage = _rules.IsSinuca ? string.Empty : FormatLoc(MOD_PREFIX + "EightBallPool_PlayerBreak", PLAYER_ONE);
         }
 
         void LoadCaptureOrder(int[] savedOrder)
@@ -1309,14 +1486,14 @@ namespace LcdMod.Client.Games.EightBallPool
             {
                 foreach (var ball in savedOrder)
                 {
-                    if (ball > 0 && ball < BALL_COUNT && ball != 8 && _capturedBy[ball] != 0 && !_captureOrder.Contains(ball))
+                    if (ball > 0 && ball < BALL_COUNT && CanCapture(ball) && _capturedBy[ball] != 0 && !_captureOrder.Contains(ball))
                         _captureOrder.Add(ball);
                 }
             }
 
             for (var i = 1; i < BALL_COUNT; i++)
             {
-                if (i == 8) continue;
+                if (!CanCapture(i)) continue;
                 if (_capturedBy[i] != 0 && !_captureOrder.Contains(i))
                     _captureOrder.Add(i);
             }
@@ -1324,17 +1501,23 @@ namespace LcdMod.Client.Games.EightBallPool
 
         void RegisterCapturedBall(int ball, int player)
         {
-            if (ball <= 0 || ball >= BALL_COUNT || ball == 8) return;
+            if (ball <= 0 || ball >= BALL_COUNT || !CanCapture(ball)) return;
             if (player != PLAYER_ONE && player != PLAYER_TWO) return;
             _capturedBy[ball] = player;
             if (!_captureOrder.Contains(ball)) _captureOrder.Add(ball);
+        }
+
+        // A final 8 ends the game instead of joining anyone's balls; a ball the ruleset leaves out is nobody's.
+        bool CanCapture(int ball)
+        {
+            return _rules.HasBall(ball) && !IsFinalBall(ball);
         }
 
         void ReconcileCapturedBalls()
         {
             for (var i = 1; i < BALL_COUNT; i++)
             {
-                if (i == 8) continue;
+                if (!CanCapture(i)) continue;
 
                 if (!_balls[i].Pocketed)
                 {
@@ -1357,6 +1540,7 @@ namespace LcdMod.Client.Games.EightBallPool
             _shotInProgress = true;
             _shotCueBallPocketed = false;
             _firstHitBall = -1;
+            _shotRailAfterContact = false;
             _lastPlayer = _currentPlayer;
             _shotPocketedBalls.Clear();
             for (var i = 0; i < BALL_COUNT; i++) _shotStartPocketed[i] = _balls[i].Pocketed;
@@ -1392,6 +1576,12 @@ namespace LcdMod.Client.Games.EightBallPool
             CollectPocketedBallsSinceShotStart();
             _shotInProgress = false;
 
+            if (_rules.IsSnooker)
+            {
+                ResolveSnookerShot(shooter, opponent);
+                return;
+            }
+
             if (_shotCueBallPocketed || _balls[CUE_BALL].Pocketed)
             {
                 foul = true;
@@ -1406,12 +1596,26 @@ namespace LcdMod.Client.Games.EightBallPool
                 if (string.IsNullOrEmpty(foulReason)) foulReason = firstHitReason;
             }
 
-            AssignGroupsFromFirstPocketedObjectBall(shooter);
+            if (!foul && _rules.RailAfterContact && !_shotRailAfterContact && !PocketedObjectBallThisShot())
+            {
+                foul = true;
+                foulReason = Loc(MOD_PREFIX + "EightBallPool_NoRailAfterContact");
+            }
+
+            if (!_rules.UsesGroups)
+            {
+                ResolveStraightShot(shooter, opponent, foul, foulReason);
+                return;
+            }
+
+            var breakShot = _shotCount == 1;
+            if (breakShot && _rules.WpaOpenTable && _shotPocketedBalls.Remove(8)) RespotEightBall();
+            if (!_rules.WpaOpenTable || !breakShot && !foul) AssignGroupsFromFirstPocketedObjectBall(shooter);
 
             foreach (var ball in _shotPocketedBalls)
             {
                 if (ball == CUE_BALL) continue;
-                if (ball == 8)
+                if (IsFinalBall(ball))
                 {
                     capturedEightBall = true;
                     continue;
@@ -1419,10 +1623,13 @@ namespace LcdMod.Client.Games.EightBallPool
 
                 var owner = GetPocketedObjectBallOwner(shooter, ball);
                 if (owner == shooter) capturedOwnBall = true;
-                else if (owner == opponent)
+                else if (owner == opponent && !_rules.OpponentBallsLegal)
                 {
                     foul = true;
-                    if (string.IsNullOrEmpty(foulReason)) foulReason = FormatLoc(MOD_PREFIX + "EightBallPool_PocketedOpponentBall", ball);
+                    if (string.IsNullOrEmpty(foulReason))
+                        foulReason = _rules.BallStyle == PoolBallStyle.RedYellow
+                            ? Loc(MOD_PREFIX + "EightBallPool_PocketedOpponentBallPlain")
+                            : FormatLoc(MOD_PREFIX + "EightBallPool_PocketedOpponentBall", ball);
                 }
 
                 if (owner == PLAYER_ONE || owner == PLAYER_TWO) RegisterCapturedBall(ball, owner);
@@ -1432,7 +1639,7 @@ namespace LcdMod.Client.Games.EightBallPool
 
             if (capturedEightBall)
             {
-                if (!foul && PlayerHasClearedGroup(shooter))
+                if (!foul && PlayerHadClearedGroupAtShotStart(shooter))
                     SetGameOver(shooter, FormatLoc(MOD_PREFIX + "EightBallPool_WinEightBall", shooter));
                 else
                     SetGameOver(opponent, FormatLoc(MOD_PREFIX + "EightBallPool_WinEarlyEightBall", opponent, shooter));
@@ -1442,10 +1649,33 @@ namespace LcdMod.Client.Games.EightBallPool
                 return;
             }
 
+            // Without a final 8, clearing a group ends the game: a clean shot wins it, a foul on that shot loses it,
+            // and pocketing the opponent's last ball hands them the win.
+            if (!_rules.EightIsFinal && (PlayerHasClearedGroup(shooter) || PlayerHasClearedGroup(opponent)))
+            {
+                if (PlayerHasClearedGroup(shooter) && !foul)
+                    SetGameOver(shooter, FormatLoc(MOD_PREFIX + "EightBallPool_WinGroupCleared", shooter));
+                else if (PlayerHasClearedGroup(shooter))
+                    SetGameOver(opponent, FormatLoc(MOD_PREFIX + "EightBallPool_WinLastBallFoul", opponent, shooter));
+                else
+                    SetGameOver(opponent, FormatLoc(MOD_PREFIX + "EightBallPool_WinGroupCleared", opponent));
+
+                _needsSaveWhenIdle = true;
+                _shotPocketedBalls.Clear();
+                return;
+            }
+
             if (foul)
             {
                 _currentPlayer = opponent;
-                if (_playerOneGroup == GROUP_OPEN)
+                if (!_rules.FoulAwardsBall)
+                {
+                    _cueBallInHand = true;
+                    _lastStatusMessage = FormatLoc(MOD_PREFIX + "EightBallPool_FoulBallInHand",
+                        string.IsNullOrEmpty(foulReason) ? Loc(MOD_PREFIX + "EightBallPool_IllegalShot") : foulReason,
+                        _currentPlayer);
+                }
+                else if (_playerOneGroup == GROUP_OPEN)
                 {
                     _lastStatusMessage = FormatLoc(MOD_PREFIX + "EightBallPool_FoulOpen",
                         string.IsNullOrEmpty(foulReason) ? Loc(MOD_PREFIX + "EightBallPool_IllegalShot") : foulReason,
@@ -1453,6 +1683,7 @@ namespace LcdMod.Client.Games.EightBallPool
                 }
                 else
                 {
+                    // Brazilian 8-ball: a foul against a player already on the 8 (no group ball left to award) wins it for them.
                     var awarded = AwardLowestRemainingBall(opponent);
                     ReconcileCapturedBalls();
                     if (awarded <= 0)
@@ -1481,6 +1712,74 @@ namespace LcdMod.Client.Games.EightBallPool
 
             _shotPocketedBalls.Clear();
             _needsSaveWhenIdle = true;
+        }
+
+        void ResolveStraightShot(int shooter, int opponent, bool foul, string foulReason)
+        {
+            var pocketed = false;
+            foreach (var ball in _shotPocketedBalls)
+            {
+                if (ball == CUE_BALL) continue;
+                RegisterCapturedBall(ball, shooter);
+                pocketed = true;
+            }
+            ReconcileCapturedBalls();
+            _shotPocketedBalls.Clear();
+            _needsSaveWhenIdle = true;
+
+            if (RemainingObjectBalls() == 0)
+            {
+                var one = CountCapturedBalls(PLAYER_ONE);
+                var two = CountCapturedBalls(PLAYER_TWO);
+                var winner = one > two ? PLAYER_ONE : two > one ? PLAYER_TWO : shooter;
+                SetGameOver(winner, FormatLoc(MOD_PREFIX + "EightBallPool_WinStraight", winner, Math.Max(one, two)));
+                return;
+            }
+
+            if (foul)
+            {
+                _currentPlayer = opponent;
+                _cueBallInHand = true;
+                _lastStatusMessage = FormatLoc(MOD_PREFIX + "EightBallPool_FoulBallInHand",
+                    string.IsNullOrEmpty(foulReason) ? Loc(MOD_PREFIX + "EightBallPool_IllegalShot") : foulReason,
+                    _currentPlayer);
+            }
+            else if (pocketed)
+            {
+                _currentPlayer = shooter;
+                _lastStatusMessage = FormatLoc(MOD_PREFIX + "EightBallPool_PlayerShootsAgain", shooter);
+            }
+            else
+            {
+                _currentPlayer = opponent;
+                _lastStatusMessage = FormatLoc(MOD_PREFIX + "EightBallPool_NoBallPocketed", _currentPlayer);
+            }
+        }
+
+        bool PocketedObjectBallThisShot()
+        {
+            foreach (var ball in _shotPocketedBalls)
+                if (ball != CUE_BALL) return true;
+            return false;
+        }
+
+        // On the foot spot (the rack's apex), or as near it as it fits.
+        void RespotEightBall()
+        {
+            var spot = new Vector2(RACK_APEX_X, TABLE_HEIGHT * 0.5f);
+            _balls[8].Position = IsSnookerSpotFree(8, spot) ? spot : NearestFreeSnookerSpot(8, spot);
+            _balls[8].Velocity = Vector2.Zero;
+            _balls[8].Pocketed = false;
+            ClearPocketShrinkAnimation(8);
+            ResetBallSpin(8);
+        }
+
+        int CountCapturedBalls(int player)
+        {
+            var count = 0;
+            for (var i = 1; i < BALL_COUNT; i++)
+                if (_capturedBy[i] == player) count++;
+            return count;
         }
 
         void AssignGroupsFromFirstPocketedObjectBall(int shooter)
@@ -1512,11 +1811,12 @@ namespace LcdMod.Client.Games.EightBallPool
                 reason = Loc(MOD_PREFIX + "EightBallPool_NoObjectBallHit");
                 return true;
             }
+            if (!_rules.UsesGroups) return false;
 
             var playerGroup = GetPlayerGroup(shooter);
             if (playerGroup == GROUP_OPEN)
             {
-                if (_firstHitBall == 8 && RemainingObjectBalls() > 1)
+                if (IsFinalBall(_firstHitBall) && RemainingObjectBalls() > 1)
                 {
                     reason = Loc(MOD_PREFIX + "EightBallPool_HitEightBallBeforeGroups");
                     return true;
@@ -1524,7 +1824,9 @@ namespace LcdMod.Client.Games.EightBallPool
                 return false;
             }
 
-            if (PlayerHasClearedGroup(shooter))
+            // As the table stood when the shot began: sinking the last group ball does not put the shooter on the 8
+            // for that same shot.
+            if (_rules.EightIsFinal && PlayerHadClearedGroupAtShotStart(shooter))
             {
                 if (_firstHitBall == 8) return false;
                 reason = Loc(MOD_PREFIX + "EightBallPool_HitOpponentBeforeEight");
@@ -1533,7 +1835,7 @@ namespace LcdMod.Client.Games.EightBallPool
 
             if (GetBallGroup(_firstHitBall) != playerGroup)
             {
-                reason = Loc(_firstHitBall == 8
+                reason = Loc(IsFinalBall(_firstHitBall)
                     ? MOD_PREFIX + "EightBallPool_HitEightBallBeforeClearing"
                     : MOD_PREFIX + "EightBallPool_HitOpponentFirst");
                 return true;
@@ -1562,7 +1864,7 @@ namespace LcdMod.Client.Games.EightBallPool
         {
             for (var i = 1; i < BALL_COUNT; i++)
             {
-                if (i == 8 || _balls[i].Pocketed) continue;
+                if (IsFinalBall(i) || _balls[i].Pocketed) continue;
                 if (GetBallGroup(i) == group) return i;
             }
             return -1;
@@ -1570,7 +1872,7 @@ namespace LcdMod.Client.Games.EightBallPool
 
         void PocketBallForPlayer(int ball, int player)
         {
-            if (ball <= 0 || ball >= BALL_COUNT || ball == 8) return;
+            if (ball <= 0 || ball >= BALL_COUNT || !CanCapture(ball)) return;
             _balls[ball].Pocketed = true;
             _balls[ball].Velocity = Vector2.Zero;
             ClearPocketShrinkAnimation(ball);
@@ -1603,13 +1905,13 @@ namespace LcdMod.Client.Games.EightBallPool
                 GroupLabel(GetPlayerGroup(PLAYER_TWO)));
         }
 
-        bool PlayerHasClearedGroup(int player)
+        bool PlayerHadClearedGroupAtShotStart(int player)
         {
             var group = GetPlayerGroup(player);
             if (!IsObjectGroup(group)) return false;
             for (var i = 1; i < BALL_COUNT; i++)
             {
-                if (i == 8 || _balls[i].Pocketed) continue;
+                if (_shotStartPocketed[i]) continue;
                 if (GetBallGroup(i) == group) return false;
             }
             return true;
@@ -1639,11 +1941,27 @@ namespace LcdMod.Client.Games.EightBallPool
             return GROUP_OPEN;
         }
 
-        static int GetBallGroup(int ball)
+        int GetBallGroup(int ball)
         {
-            if (ball >= 1 && ball <= 7) return GROUP_SOLIDS;
-            if (ball >= 9 && ball <= 15) return GROUP_STRIPES;
-            return GROUP_OPEN;
+            return _rules.GroupOf(ball);
+        }
+
+        /// <summary>The 8 when it ends the game rather than counting as an ordinary ball.</summary>
+        bool IsFinalBall(int ball)
+        {
+            return ball == 8 && _rules.EightIsFinal;
+        }
+
+        /// <summary>A player's group, once assigned, has no ball left on the table.</summary>
+        bool PlayerHasClearedGroup(int player)
+        {
+            var group = GetPlayerGroup(player);
+            if (!IsObjectGroup(group)) return false;
+            for (var i = 1; i < BALL_COUNT; i++)
+            {
+                if (GetBallGroup(i) == group && !_balls[i].Pocketed) return false;
+            }
+            return true;
         }
 
         static bool IsObjectGroup(int group)
@@ -1659,6 +1977,7 @@ namespace LcdMod.Client.Games.EightBallPool
         string BuildTurnStatus()
         {
             if (_gameOver) return FormatLoc(MOD_PREFIX + "EightBallPool_GameOverWinner", _winner);
+            if (_rules.IsSnooker) return BuildSnookerTurnStatus();
             return FormatLoc(MOD_PREFIX + "EightBallPool_PlayerToShoot", _currentPlayer);
         }
 
@@ -1796,7 +2115,7 @@ namespace LcdMod.Client.Games.EightBallPool
             var outline = new Color(255, 255, 255, 150);
             var thickness = Math.Max(1.5f, _ballScreenRadius * 0.12f);
 
-            if (!_gameOver && IsCueBallRespawning())
+            if (!_gameOver && IsCueBallRespawning() && !_rules.BallInHandAnywhere)
             {
                 var clip = ToClipRect(new RectangleF(center.X - radius, center.Y - radius, radius, radius * 2f));
                 if (clip.Width > 0 && clip.Height > 0)
@@ -1825,8 +2144,8 @@ namespace LcdMod.Client.Games.EightBallPool
             var gap = BALL_RADIUS * 2.08f;
             var centerY = TABLE_HEIGHT * 0.5f;
             var rackOffsetX = -BALL_RADIUS * 0.5f;
-            var apexX = 0.70f - BALL_RADIUS * 1.55f + rackOffsetX;
-            var baseX = 0.70f + 4f * gap * 0.88f + BALL_RADIUS * 1.55f + rackOffsetX;
+            var apexX = RACK_APEX_X - BALL_RADIUS * 1.55f + rackOffsetX;
+            var baseX = RACK_APEX_X + 4f * gap * 0.88f + BALL_RADIUS * 1.55f + rackOffsetX;
             var halfHeight = 2f * gap + BALL_RADIUS * 1.35f;
             var apex = ToScreen(new Vector2(apexX, centerY));
             var top = ToScreen(new Vector2(baseX, centerY - halfHeight));
@@ -1941,28 +2260,29 @@ namespace LcdMod.Client.Games.EightBallPool
 
         void DrawAimGuide(List<MySprite> sprites)
         {
-            if (_gameOver || AreBallsMoving() || _cueBallInHand || _balls[CUE_BALL].Pocketed) return;
-            Vector2 target;
-            if (!TryGetCursorTablePoint(out target)) return;
+            if (!CanAim()) return;
+            Vector2 direction;
+            float power;
+            float length;
+            if (!TryGetAim(out direction, out power, out length)) return;
             var cue = _balls[CUE_BALL];
-            var delta = target - cue.Position;
-            var length = delta.Length();
-            if (length < GetBallPhysicsRadius(CUE_BALL) * 1.5f) return;
-            var direction = delta / length;
-            var power = MathHelper.Clamp(length / 0.46f, 0f, 1f);
             var clip = ToClipRect(_viewBox);
             if (clip.Width > 0 && clip.Height > 0) sprites.Add(MySprite.CreateClipRect(clip));
             DrawCueStick(sprites, cue.Position, direction, power);
             var cueRadius = GetBallPhysicsRadius(CUE_BALL);
             var start = ToScreen(cue.Position + direction * cueRadius * 1.4f);
-            var end = ToScreen(cue.Position + direction * Math.Min(length, 0.52f));
+            var end = ToScreen(cue.Position + direction * length);
             var playerColor = GetCurrentPlayerCueTipColor();
             var lineColor = new Color(playerColor.R, playerColor.G, playerColor.B, 190);
             var ghostColor = new Color(playerColor.R, playerColor.G, playerColor.B, 82);
-            DrawLine(sprites, start, end, Math.Max(1.5f, _ballScreenRadius * 0.08f), lineColor);
-            var ghost = cue.Position + direction * Math.Min(length, 0.52f);
-            sprites.Add(new MySprite { Type = SpriteType.TEXTURE, Data = "Circle", Position = ToScreen(ghost), Size = new Vector2(GetBallScreenRadius(CUE_BALL) * 2f),
-                Color = ghostColor, Alignment = TextAlignment.CENTER });
+            if (_bounceGuide) DrawBounceGuide(sprites, direction, lineColor, ghostColor);
+            else
+            {
+                DrawLine(sprites, start, end, Math.Max(1.5f, _ballScreenRadius * 0.08f), lineColor);
+                var ghost = cue.Position + direction * length;
+                sprites.Add(new MySprite { Type = SpriteType.TEXTURE, Data = "Circle", Position = ToScreen(ghost), Size = new Vector2(GetBallScreenRadius(CUE_BALL) * 2f),
+                    Color = ghostColor, Alignment = TextAlignment.CENTER });
+            }
             if (clip.Width > 0 && clip.Height > 0) sprites.Add(MySprite.CreateClearClipRect());
         }
 
@@ -2031,6 +2351,14 @@ namespace LcdMod.Client.Games.EightBallPool
                 DrawBallOutline(sprites, center, radius);
                 return;
             }
+            var plain = _rules.PlainColor(number);
+            if (plain.HasValue)
+            {
+                DrawCircle(sprites, center, radius, plain.Value);
+                DrawBallHighlight(sprites, center, radius);
+                DrawBallOutline(sprites, center, radius);
+                return;
+            }
             var stripe = number >= 9;
             var color = _ballColors[Math.Min(number, _ballColors.Length - 1)];
             if (stripe)
@@ -2086,20 +2414,49 @@ namespace LcdMod.Client.Games.EightBallPool
             sprites.Add(MySprite.CreateClearClipRect());
         }
 
-        void DrawHud(List<MySprite> sprites)
+        void UpdateHud()
         {
-            var headerY = _headerRect.Y + 2f;
-            DrawTextWithShadow(sprites, GetStatusText(), new Vector2(_headerRect.X, headerY), TextAlignment.LEFT, _fontScale * 0.86f, _textColor);
-            DrawTextWithShadow(sprites, FormatLoc(MOD_PREFIX + "EightBallPool_Shots", _shotCount), new Vector2(_headerRect.Right, headerY), TextAlignment.RIGHT, _fontScale, _textColor);
-            DrawPowerMeter(sprites);
+            Vector2 direction;
+            float length;
+            var power = 0f;
+            var aiming = CanAim() && TryGetAim(out direction, out power, out length);
+            Hud.Update(GetStatusText(), FormatLoc(MOD_PREFIX + "EightBallPool_Shots", _shotCount), power, aiming);
+
+            ReconcileCapturedBalls();
+            UpdatePlayer(Hud.PlayerOne, PLAYER_ONE, _playerOneBalls);
+            UpdatePlayer(Hud.PlayerTwo, PLAYER_TWO, _playerTwoBalls);
+        }
+
+        void UpdatePlayer(EightBallPoolPlayerViewModel view, int player, List<int> balls)
+        {
+            balls.Clear();
+            foreach (var ball in _captureOrder)
+            {
+                if (ball > 0 && ball < BALL_COUNT && _capturedBy[ball] == player) balls.Add(ball);
+            }
+
+            var color = GetPlayerColor(player);
+            var active = !_gameOver && _currentPlayer == player;
+            var winner = _gameOver && _winner == player;
+            var detail = _rules.IsSnooker ? FormatLoc(MOD_PREFIX + "EightBallPool_SnookerPoints", _snookerScores[player])
+                : _rules.UsesGroups ? GroupLabel(GetPlayerGroup(player)) : string.Empty;
+            var label = FormatLoc(MOD_PREFIX + "EightBallPool_FooterPlayerLabel", player, detail).TrimEnd();
+            if (winner) label += "  " + Loc(MOD_PREFIX + "EightBallPool_Winner");
+            view.Update(label, color, active || winner, (int)_rules.BallStyle, balls);
         }
 
         string GetStatusText()
         {
             if (_gameOver) return FormatLoc(MOD_PREFIX + "EightBallPool_GameOverNewGameHint", _lastStatusMessage);
             if (AreBallsMoving()) return Loc(MOD_PREFIX + "EightBallPool_BallsRolling");
-            if (_cueBallInHand || _balls[CUE_BALL].Pocketed) return FormatLoc(MOD_PREFIX + "EightBallPool_CueBallInHand", _currentPlayer);
+            if (_cueBallInHand || _balls[CUE_BALL].Pocketed)
+            {
+                // The foul message already says who has the cue ball and why.
+                if (_rules.BallInHandAnywhere && !string.IsNullOrEmpty(_lastStatusMessage)) return _lastStatusMessage;
+                return FormatLoc(MOD_PREFIX + (_rules.BallInHandAnywhere ? "EightBallPool_CueBallInHandAnywhere" : "EightBallPool_CueBallInHand"), _currentPlayer);
+            }
             if (RemainingObjectBalls() == 0) return Loc(MOD_PREFIX + "EightBallPool_TableClearedNewRack");
+            if (_rules.IsSinuca) return BuildSinucaStatusText();
             if (!string.IsNullOrEmpty(_lastStatusMessage)) return _lastStatusMessage;
             return BuildTurnStatus();
         }
@@ -2116,208 +2473,26 @@ namespace LcdMod.Client.Games.EightBallPool
 
         string BallName(int number)
         {
+            if (_rules.BallStyle == PoolBallStyle.RedYellow && number > 0 && number != 8)
+                return Loc(MOD_PREFIX + (number < 8 ? "EightBallPool_BallNameRed" : "EightBallPool_BallNameYellow"));
             if (number == 8) return Loc(MOD_PREFIX + "EightBallPool_BallNameEight");
             if (number > 8) return FormatLoc(MOD_PREFIX + "EightBallPool_BallNameStripe", number);
             if (number > 0) return FormatLoc(MOD_PREFIX + "EightBallPool_BallNameSolid", number);
             return FormatLoc(MOD_PREFIX + "EightBallPool_BallNameGeneric", number);
         }
 
-        void DrawFooter(List<MySprite> sprites)
-        {
-            if (_footerRect.Width <= 0f || _footerRect.Height <= 0f) return;
-            ReconcileCapturedBalls();
-
-            if (_widePlayerLayout)
-            {
-                var halfHeight = _footerRect.Height * 0.5f;
-                var playerOneRect = new RectangleF(_footerRect.X, _footerRect.Y, _footerRect.Width, halfHeight);
-                var playerTwoRect = new RectangleF(_footerRect.X, _footerRect.Y + halfHeight, _footerRect.Width, halfHeight);
-                DrawPlayerFooterPanel(sprites, PLAYER_ONE, playerOneRect, true, true);
-                DrawPlayerFooterPanel(sprites, PLAYER_TWO, playerTwoRect, true, true);
-                sprites.Add(RectSprite(new RectangleF(_footerRect.X + 4f, _footerRect.Center.Y - 0.5f, Math.Max(1f, _footerRect.Width - 8f), 1f), new Color(255, 255, 255, 70)));
-            }
-            else
-            {
-                var halfWidth = _footerRect.Width * 0.5f;
-                var playerOneRect = new RectangleF(_footerRect.X, _footerRect.Y, halfWidth, _footerRect.Height);
-                var playerTwoRect = new RectangleF(_footerRect.X + halfWidth, _footerRect.Y, halfWidth, _footerRect.Height);
-                DrawPlayerFooterPanel(sprites, PLAYER_ONE, playerOneRect, true, false);
-                DrawPlayerFooterPanel(sprites, PLAYER_TWO, playerTwoRect, false, false);
-                sprites.Add(RectSprite(new RectangleF(_footerRect.Center.X - 0.5f, _footerRect.Y + 3f, 1f, Math.Max(1f, _footerRect.Height - 6f)), new Color(255, 255, 255, 70)));
-            }
-        }
-
-        void DrawPlayerFooterPanel(List<MySprite> sprites, int player, RectangleF panelRect, bool leftSide, bool verticalLayout)
-        {
-            var playerColor = GetPlayerColor(player);
-            var active = !_gameOver && _currentPlayer == player;
-            var winner = _gameOver && _winner == player;
-            if (active || winner)
-                sprites.Add(RectSprite(Inset(panelRect, 1.5f), new Color(playerColor.R, playerColor.G, playerColor.B, winner ? (byte)92 : (byte)54)));
-
-            var label = FormatLoc(MOD_PREFIX + "EightBallPool_FooterPlayerLabel", player, GroupLabel(GetPlayerGroup(player)));
-            if (active) label = "> " + label;
-            if (winner) label += "  " + Loc(MOD_PREFIX + "EightBallPool_Winner");
-
-            var labelScale = MathHelper.Clamp(_fontScale * (verticalLayout ? 0.58f : 0.62f), 0.25f, 0.56f);
-            var labelSize = _panel.MeasureStringInPixels(new StringBuilder(label), "White", labelScale);
-            var labelY = panelRect.Y + Math.Max(2f, panelRect.Height * (verticalLayout ? 0.08f : 0.12f));
-            var labelPos = leftSide
-                ? new Vector2(panelRect.X + 6f, labelY)
-                : new Vector2(panelRect.Right - 6f, labelY);
-            DrawTextWithShadow(sprites, label, labelPos, leftSide ? TextAlignment.LEFT : TextAlignment.RIGHT, labelScale, playerColor);
-
-            if (verticalLayout) DrawCapturedBallsGrid(sprites, player, panelRect, labelSize.Y, labelScale);
-            else DrawCapturedBallsRow(sprites, player, panelRect, leftSide, labelScale);
-        }
-
-        void DrawCapturedBallsRow(List<MySprite> sprites, int player, RectangleF panelRect, bool leftSide, float labelScale)
-        {
-            var capturedCount = CountCapturedBallsForPlayer(player);
-            var horizontalPadding = Math.Max(8f, panelRect.Width * 0.035f);
-            var availableWidth = Math.Max(1f, panelRect.Width - horizontalPadding * 2f);
-            var desiredRadius = MathHelper.Clamp(panelRect.Height * 0.36f, 7f, _ballScreenRadius * 1.04f);
-            var iconRadius = desiredRadius;
-            var spacingFactor = 2.55f;
-
-            if (capturedCount > 1)
-            {
-                var maxRadiusByWidth = availableWidth / (2f + (capturedCount - 1) * spacingFactor);
-                iconRadius = Math.Min(iconRadius, Math.Max(4f, maxRadiusByWidth));
-            }
-            else if (capturedCount == 1)
-            {
-                iconRadius = Math.Min(iconRadius, availableWidth * 0.5f);
-            }
-
-            var iconSpacing = iconRadius * spacingFactor;
-            var totalWidth = capturedCount <= 0 ? 0f : iconRadius * 2f + (capturedCount - 1) * iconSpacing;
-            var y = panelRect.Bottom - Math.Max(iconRadius + 4f, panelRect.Height * 0.28f);
-            var x = leftSide
-                ? panelRect.X + horizontalPadding + iconRadius
-                : panelRect.Right - horizontalPadding - totalWidth + iconRadius;
-
-            var any = false;
-            foreach (var ball in _captureOrder)
-            {
-                if (ball <= 0 || ball >= BALL_COUNT || _capturedBy[ball] != player) continue;
-                DrawBallIcon(sprites, ball, new Vector2(x, y), iconRadius);
-                x += iconSpacing;
-                any = true;
-            }
-
-            if (!any) DrawNoBallsText(sprites, panelRect, leftSide, y, labelScale, horizontalPadding);
-        }
-
-        void DrawCapturedBallsGrid(List<MySprite> sprites, int player, RectangleF panelRect, float labelHeight, float labelScale)
-        {
-            var capturedCount = CountCapturedBallsForPlayer(player);
-            var padding = Math.Max(6f, panelRect.Width * 0.05f);
-            var top = panelRect.Y + Math.Max(16f, labelHeight + 9f);
-            var availableWidth = Math.Max(1f, panelRect.Width - padding * 2f);
-            var availableHeight = Math.Max(1f, panelRect.Bottom - padding - top);
-            var desiredRadius = MathHelper.Clamp(Math.Min(panelRect.Width * 0.105f, availableHeight * 0.22f), 5f, _ballScreenRadius * 1.02f);
-            var iconRadius = desiredRadius;
-            var spacingFactor = 2.55f;
-            var columns = Math.Max(1, (int)Math.Floor((availableWidth + iconRadius * 0.55f) / (iconRadius * spacingFactor)));
-            if (capturedCount > 0) columns = Math.Max(1, Math.Min(columns, capturedCount));
-            var rows = capturedCount <= 0 ? 0 : (capturedCount + columns - 1) / columns;
-            if (rows > 1)
-            {
-                var maxRadiusByHeight = availableHeight / (2f + (rows - 1) * spacingFactor);
-                iconRadius = Math.Min(iconRadius, Math.Max(4f, maxRadiusByHeight));
-                columns = Math.Max(1, (int)Math.Floor((availableWidth + iconRadius * 0.55f) / (iconRadius * spacingFactor)));
-                if (capturedCount > 0) columns = Math.Max(1, Math.Min(columns, capturedCount));
-            }
-
-            if (capturedCount <= 0)
-            {
-                DrawNoBallsText(sprites, panelRect, true, top + availableHeight * 0.45f, labelScale, padding);
-                return;
-            }
-
-            var iconSpacing = iconRadius * spacingFactor;
-            var drawn = 0;
-            foreach (var ball in _captureOrder)
-            {
-                if (ball <= 0 || ball >= BALL_COUNT || _capturedBy[ball] != player) continue;
-                var col = drawn % columns;
-                var row = drawn / columns;
-                var x = panelRect.X + padding + iconRadius + col * iconSpacing;
-                var y = top + iconRadius + iconRadius + row * iconSpacing;
-                DrawBallIcon(sprites, ball, new Vector2(x, y), iconRadius);
-                drawn++;
-            }
-        }
-
-        void DrawNoBallsText(List<MySprite> sprites, RectangleF panelRect, bool leftSide, float y, float labelScale, float horizontalPadding)
-        {
-            var empty = Loc(MOD_PREFIX + "EightBallPool_NoBalls");
-            var emptySize = _panel.MeasureStringInPixels(new StringBuilder(empty), "White", labelScale * 0.86f);
-            var emptyPos = leftSide
-                ? new Vector2(panelRect.X + horizontalPadding, y - emptySize.Y * 0.5f)
-                : new Vector2(panelRect.Right - horizontalPadding, y - emptySize.Y * 0.5f);
-            DrawTextWithShadow(sprites, empty, emptyPos, leftSide ? TextAlignment.LEFT : TextAlignment.RIGHT, labelScale * 0.86f, new Color(236, 240, 241, 150));
-        }
-
-        int CountCapturedBallsForPlayer(int player)
-        {
-            var count = 0;
-            foreach (var ball in _captureOrder)
-            {
-                if (ball > 0 && ball < BALL_COUNT && _capturedBy[ball] == player) count++;
-            }
-            return count;
-        }
-
-        void DrawBallIcon(List<MySprite> sprites, int number, Vector2 center, float radius)
-        {
-            if (number == 8)
-            {
-                DrawCircle(sprites, center, radius, new Color(15, 15, 15));
-                DrawBallIconNumberBadge(sprites, number, center, radius, Color.White);
-                return;
-            }
-
-            var stripe = number >= 9;
-            var color = _ballColors[Math.Min(number, _ballColors.Length - 1)];
-            if (stripe)
-            {
-                DrawCircle(sprites, center, radius, new Color(245, 245, 235));
-                DrawIconStripe(sprites, center, radius, color);
-            }
-            else DrawCircle(sprites, center, radius, color);
-
-            DrawBallIconNumberBadge(sprites, number, center, radius, Color.Black);
-        }
-
-        void DrawIconStripe(List<MySprite> sprites, Vector2 center, float radius, Color stripeColor)
-        {
-            var diameter = radius * 2f;
-            var stripeHeight = diameter * STRIPE_BAND_RATIO;
-            var bandTop = (int)Math.Floor(center.Y - stripeHeight * 0.5f);
-            var bandLeft = (int)Math.Floor(center.X - radius);
-            var bandClip = new Rectangle(bandLeft, bandTop, Math.Max(1, (int)Math.Ceiling(diameter)), Math.Max(1, (int)Math.Ceiling(stripeHeight)));
-            sprites.Add(MySprite.CreateClipRect(bandClip));
-            sprites.Add(new MySprite { Type = SpriteType.TEXTURE, Data = "Circle", Position = center, Size = new Vector2(diameter),
-                Color = stripeColor, Alignment = TextAlignment.CENTER });
-            sprites.Add(MySprite.CreateClearClipRect());
-        }
-
-        void DrawBallIconNumberBadge(List<MySprite> sprites, int number, Vector2 center, float radius, Color color)
-        {
-            var badgeDiameter = radius * 0.9f;
-            sprites.Add(new MySprite { Type = SpriteType.TEXTURE, Data = "Circle", Position = center, Size = new Vector2(badgeDiameter),
-                Color = number == 8 ? new Color(15, 15, 15) : new Color(250, 250, 245), Alignment = TextAlignment.CENTER });
-            var label = number.ToString();
-            var scale = MathHelper.Clamp(radius * (number >= 10 ? 0.042f : 0.052f), 0.13f, 0.28f);
-            var size = _panel.MeasureStringInPixels(new StringBuilder(label), "White", scale);
-            sprites.Add(new MySprite { Type = SpriteType.TEXT, Data = label, Position = new Vector2(center.X, center.Y - size.Y * 0.5f),
-                Color = color, FontId = "White", Alignment = TextAlignment.CENTER, RotationOrScale = scale });
-        }
-
         string GroupLabel(int group)
         {
+            if (_rules.BallStyle == PoolBallStyle.RedYellow)
+            {
+                if (group == GROUP_SOLIDS) return Loc(MOD_PREFIX + "EightBallPool_GroupReds");
+                if (group == GROUP_STRIPES) return Loc(MOD_PREFIX + "EightBallPool_GroupYellows");
+            }
+            if (_rules.Grouping == PoolGrouping.EvenOdd)
+            {
+                if (group == GROUP_SOLIDS) return Loc(MOD_PREFIX + "EightBallPool_GroupOdds");
+                if (group == GROUP_STRIPES) return Loc(MOD_PREFIX + "EightBallPool_GroupEvens");
+            }
             if (group == GROUP_SOLIDS) return Loc(MOD_PREFIX + "EightBallPool_GroupSolids");
             if (group == GROUP_STRIPES) return Loc(MOD_PREFIX + "EightBallPool_GroupStripes");
             return Loc(MOD_PREFIX + "EightBallPool_GroupOpen");
@@ -2341,27 +2516,9 @@ namespace LcdMod.Client.Games.EightBallPool
             return new Color(warning.R, warning.G, warning.B, alpha);
         }
 
-        void DrawPowerMeter(List<MySprite> sprites)
-        {
-            if (_powerMeterRect.Width <= 0f || _gameOver || AreBallsMoving() || _cueBallInHand || _balls[CUE_BALL].Pocketed) return;
-            Vector2 target;
-            if (!TryGetCursorTablePoint(out target)) return;
-            var power = MathHelper.Clamp((target - _balls[CUE_BALL].Position).Length() / 0.46f, 0f, 1f);
-            sprites.Add(RectSprite(_powerMeterRect, new Color(0, 0, 0, 120)));
-            sprites.Add(RectSprite(new RectangleF(_powerMeterRect.X, _powerMeterRect.Y, _powerMeterRect.Width * power, _powerMeterRect.Height), new Color(236, 240, 241, 190)));
-        }
-
         Color GetCurrentPlayerCueTipColor()
         {
             return GetPlayerColor(_currentPlayer);
-        }
-
-        void DrawTextWithShadow(List<MySprite> sprites, string text, Vector2 position, TextAlignment alignment, float scale, Color color)
-        {
-            sprites.Add(new MySprite { Type = SpriteType.TEXT, Data = text, Position = position + new Vector2(1.5f, 1.5f), Color = _shadowColor,
-                FontId = "White", Alignment = alignment, RotationOrScale = scale });
-            sprites.Add(new MySprite { Type = SpriteType.TEXT, Data = text, Position = position, Color = color,
-                FontId = "White", Alignment = alignment, RotationOrScale = scale });
         }
 
         Vector2 ToScreen(Vector2 tablePoint)

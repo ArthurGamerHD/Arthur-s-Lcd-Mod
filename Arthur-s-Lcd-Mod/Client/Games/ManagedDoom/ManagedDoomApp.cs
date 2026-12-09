@@ -39,6 +39,7 @@ namespace LcdMod.Client.Apps
         SEVideoToTextSprite _video;
         SEMainThreadAudioQueue _audio;
         SEDoomUserInput _input;
+        DoomNetSync _netSync;
         Doom _doom;
         bool _parallelWorkerStarted;
 
@@ -72,6 +73,12 @@ namespace LcdMod.Client.Apps
         public string FailureMessage => _failureMessage;
         public SEDoomUserInput Input => _input;
 
+        /// <summary>Main thread: the local player was granted control and now drives this surface for everyone.</summary>
+        public void TakeControl() => _netSync?.TakeControl();
+
+        /// <summary>Main thread: true once after another player took over this surface.</summary>
+        public bool ConsumeLostControl() => _netSync != null && _netSync.ConsumeLostControl();
+
         /// <summary>
         /// Main-thread dispatch only. The Doom input screen captures controls,
         /// audio emitters are serviced here, and the latest worker framebuffer
@@ -96,6 +103,7 @@ namespace LcdMod.Client.Apps
             }
 
             ApplyAudioVolumes();
+            _netSync?.UpdateMainThread();
 
             var audio = _audio;
             if (audio != null)
@@ -137,6 +145,11 @@ namespace LcdMod.Client.Apps
             _closed = true;
             Interlocked.Exchange(ref _stopWorker, 1);
             DoomUserProfileStorage.FlushPending();
+
+            var netSync = _netSync;
+            _netSync = null;
+            if (netSync != null)
+                netSync.Dispose();
 
             // All engine-facing resources are disposed on the main thread.
             // The worker is not joined: it observes the stop flag and releases
@@ -260,6 +273,8 @@ namespace LcdMod.Client.Apps
                 var surfaceMusic = new SESurfaceMusic(_audioContent, Host.Block);
                 _audio = new SEMainThreadAudioQueue(surfaceSound, surfaceMusic);
                 _input = new SEDoomUserInput(Host);
+                _netSync = new DoomNetSync(Host.Block == null ? 0L : Host.Block.EntityId, Host.SurfaceIndex);
+                _input.NetSync = _netSync;
 
                 // Apply persisted settings before Doom queues title music or
                 // startup effects. Actual emitters remain main-thread-only.
@@ -305,6 +320,7 @@ namespace LcdMod.Client.Apps
                 var workerVideo = _video;
                 var workerInput = _input;
                 var workerContent = _content;
+                var workerNetSync = _netSync;
 
                 // StartBackground is the whitelisted ModAPI entry point for a
                 // long-lived producer. The mod does not construct its own
@@ -318,6 +334,7 @@ namespace LcdMod.Client.Apps
                             workerVideo,
                             workerInput,
                             workerContent,
+                            workerNetSync,
                             parallel));
                     _parallelWorkerOwnsContent = true;
                     _parallelWorkerStarted = true;
@@ -355,6 +372,12 @@ namespace LcdMod.Client.Apps
                 _input = null;
             }
 
+            if (_netSync != null)
+            {
+                _netSync.Dispose();
+                _netSync = null;
+            }
+
             if (_audioContent != null)
             {
                 _audioContent.Dispose();
@@ -378,6 +401,7 @@ namespace LcdMod.Client.Apps
             SEVideoToTextSprite video,
             SEDoomUserInput input,
             GameContent content,
+            DoomNetSync netSync,
             VRage.Game.ModAPI.IMyParallelTask parallel)
         {
             try
@@ -407,7 +431,7 @@ namespace LcdMod.Client.Apps
                     {
                         ticAccumulator -= WorkerFrameRate;
                         input.UpdateEvents(doom);
-                        completed = doom.Update() == UpdateResult.Completed;
+                        completed = netSync.Step(doom) == UpdateResult.Completed;
                     }
 
                     var slot = AcquireWritableFrameSlot();

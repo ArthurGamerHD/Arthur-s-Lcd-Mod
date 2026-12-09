@@ -2,6 +2,8 @@ using Adk.Mvvm;
 using System.Collections.Generic;
 using LcdMod.Client.Apps.Views;
 using LcdMod.Client.Games;
+using LcdMod.Client.Games.EightBallPool;
+using LcdMod.Client.Games.Game2048;
 using LcdMod.Client.Games.ManagedDoom;
 
 namespace LcdMod.Client.Apps.Games
@@ -34,11 +36,19 @@ namespace LcdMod.Client.Apps.Games
                 RaisePropertyChanged<object>(nameof(Game));
                 RaisePropertyChanged<IGameInput>(nameof(GameInput));
                 RaisePropertyChanged<bool>(nameof(IsDoom));
+                RaisePropertyChanged<bool>(nameof(Is2048));
+                RaisePropertyChanged<Game2048BoardViewModel>(nameof(Board2048));
+                RaisePropertyChanged<bool>(nameof(IsEightBallPool));
+                RaisePropertyChanged<EightBallPoolViewModel>(nameof(EightBallPool));
             }
         }
 
         public IGameInput GameInput => Game as IGameInput;
         public bool IsDoom => Game is DoomGame;
+        public bool Is2048 => Game is Game2048Game;
+        public Game2048BoardViewModel Board2048 => (Game as Game2048Game)?.Board;
+        public bool IsEightBallPool => Game is EightBallPoolGame;
+        public EightBallPoolViewModel EightBallPool => (Game as EightBallPoolGame)?.Hud;
         [PreviewWith(1)]
         public int MenuVersion => _menuVersion;
         [PreviewWith(true)]

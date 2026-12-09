@@ -241,6 +241,12 @@
   <data name="LcdMod_EightBallPool_CheatModeOff" xml:space="preserve">
     <value>作弊模式：关</value>
   </data>
+  <data name="LcdMod_EightBallPool_BounceGuideOn" xml:space="preserve">
+  <value>反弹预测：开</value>
+  </data>
+  <data name="LcdMod_EightBallPool_BounceGuideOff" xml:space="preserve">
+  <value>反弹预测：关</value>
+  </data>
   <data name="LcdMod_EightBallPool_PlayerBreak" xml:space="preserve">
     <value>玩家{0}开球。</value>
   </data>
@@ -289,6 +295,9 @@
   <data name="LcdMod_EightBallPool_HitOpponentFirst" xml:space="preserve">
     <value>先击中了对手球。</value>
   </data>
+  <data name="LcdMod_EightBallPool_NoRailAfterContact" xml:space="preserve">
+    <value>接触后没有球碰到库边。</value>
+  </data>
   <data name="LcdMod_EightBallPool_AwardFreeBall" xml:space="preserve">
     <value> 玩家{0}免费获得{1}。</value>
   </data>
@@ -312,6 +321,144 @@
   </data>
   <data name="LcdMod_EightBallPool_CueBallInHand" xml:space="preserve">
     <value>玩家{0}，手中球：请将母球放在高亮半圆内。</value>
+  </data>
+  <data name="LcdMod_EightBallPool_Rules" xml:space="preserve">
+    <value>规则：{0}</value>
+  </data>
+  <data name="LcdMod_EightBallPool_RulesBrazilianEightBall" xml:space="preserve">
+    <value>巴西八球</value>
+  </data>
+  <data name="LcdMod_EightBallPool_RulesInternational" xml:space="preserve">
+    <value>国际八球</value>
+  </data>
+  <data name="LcdMod_EightBallPool_CueBallInHandAnywhere" xml:space="preserve">
+    <value>玩家{0}，手中球：请将母球放在台面任意位置。</value>
+  </data>
+  <data name="LcdMod_EightBallPool_FoulBallInHand" xml:space="preserve">
+    <value>犯规：{0}玩家{1}，手中球：请将母球放在台面任意位置。</value>
+  </data>
+  <data name="LcdMod_EightBallPool_RulesBritishPool" xml:space="preserve">
+    <value>英式台球</value>
+  </data>
+  <data name="LcdMod_EightBallPool_RulesSixRedSnooker" xml:space="preserve">
+    <value>六红球斯诺克</value>
+  </data>
+  <data name="LcdMod_EightBallPool_SnookerPoints" xml:space="preserve">
+    <value>{0}分</value>
+  </data>
+  <data name="LcdMod_EightBallPool_SnookerOnRed" xml:space="preserve">
+    <value>玩家{0}目标为红球。</value>
+  </data>
+  <data name="LcdMod_EightBallPool_SnookerOnColour" xml:space="preserve">
+    <value>玩家{0}目标为彩球。</value>
+  </data>
+  <data name="LcdMod_EightBallPool_SnookerOnBall" xml:space="preserve">
+    <value>玩家{0}目标为{1}。</value>
+  </data>
+  <data name="LcdMod_EightBallPool_SnookerScored" xml:space="preserve">
+    <value>玩家{0}得{1}分，继续击球。</value>
+  </data>
+  <data name="LcdMod_EightBallPool_SnookerFoul" xml:space="preserve">
+    <value>犯规：{0}玩家{2}得{1}分。</value>
+  </data>
+  <data name="LcdMod_EightBallPool_SnookerHitFirst" xml:space="preserve">
+    <value>先击中了{0}。</value>
+  </data>
+  <data name="LcdMod_EightBallPool_SnookerPotted" xml:space="preserve">
+    <value>击入了{0}。</value>
+  </data>
+  <data name="LcdMod_EightBallPool_WinSnooker" xml:space="preserve">
+    <value>玩家{0}以{1}比{2}获胜。</value>
+  </data>
+  <data name="LcdMod_EightBallPool_SnookerRespotBlack" xml:space="preserve">
+    <value>比分相同：黑球重新摆放。玩家{0}从D区开球。</value>
+  </data>
+  <data name="LcdMod_EightBallPool_SnookerRed" xml:space="preserve">
+    <value>红球</value>
+  </data>
+  <data name="LcdMod_EightBallPool_SnookerYellow" xml:space="preserve">
+    <value>黄球</value>
+  </data>
+  <data name="LcdMod_EightBallPool_SnookerGreen" xml:space="preserve">
+    <value>绿球</value>
+  </data>
+  <data name="LcdMod_EightBallPool_SnookerBrown" xml:space="preserve">
+    <value>棕球</value>
+  </data>
+  <data name="LcdMod_EightBallPool_SnookerBlue" xml:space="preserve">
+    <value>蓝球</value>
+  </data>
+  <data name="LcdMod_EightBallPool_SnookerPink" xml:space="preserve">
+    <value>粉球</value>
+  </data>
+  <data name="LcdMod_EightBallPool_SnookerBlack" xml:space="preserve">
+    <value>黑球</value>
+  </data>
+  <data name="LcdMod_EightBallPool_RulesBrazilianSinuca" xml:space="preserve">
+    <value>巴西斯诺克</value>
+  </data>
+  <data name="LcdMod_EightBallPool_SinucaRed" xml:space="preserve">
+    <value>红球</value>
+  </data>
+  <data name="LcdMod_EightBallPool_SinucaOpening" xml:space="preserve">
+    <value>玩家{0}开球：击中红球但不得将其打进。</value>
+  </data>
+  <data name="LcdMod_EightBallPool_SinucaChoose" xml:space="preserve">
+    <value>玩家{0}：点击一个球进行叫球（{1}为自由击球，其他为罚球击球）。</value>
+  </data>
+  <data name="LcdMod_EightBallPool_SinucaFreeShot" xml:space="preserve">
+    <value>玩家{0}：自由击球，目标{1}。</value>
+  </data>
+  <data name="LcdMod_EightBallPool_SinucaPenaltyShot" xml:space="preserve">
+    <value>玩家{0}：罚球击球，目标{1}。</value>
+  </data>
+  <data name="LcdMod_EightBallPool_SinucaSecondFree" xml:space="preserve">
+    <value>玩家{0}：第二次自由击球，点击任意球进行叫球。</value>
+  </data>
+  <data name="LcdMod_EightBallPool_SinucaPenaltyMissed" xml:space="preserve">
+    <value>罚球击球未打进。</value>
+  </data>
+  <data name="LcdMod_EightBallPool_SinucaOpeningPotted" xml:space="preserve">
+    <value>开球时打进了红球。</value>
+  </data>
+  <data name="LcdMod_EightBallPool_SinucaMissed" xml:space="preserve">
+    <value>玩家{0}未打进{1}。</value>
+  </data>
+  <data name="LcdMod_EightBallPool_RulesStraight" xml:space="preserve">
+    <value>直接球</value>
+  </data>
+  <data name="LcdMod_EightBallPool_RulesEvenOdd" xml:space="preserve">
+    <value>单双</value>
+  </data>
+  <data name="LcdMod_EightBallPool_GroupReds" xml:space="preserve">
+    <value>红球</value>
+  </data>
+  <data name="LcdMod_EightBallPool_GroupYellows" xml:space="preserve">
+    <value>黄球</value>
+  </data>
+  <data name="LcdMod_EightBallPool_GroupOdds" xml:space="preserve">
+    <value>单数球</value>
+  </data>
+  <data name="LcdMod_EightBallPool_GroupEvens" xml:space="preserve">
+    <value>双数球</value>
+  </data>
+  <data name="LcdMod_EightBallPool_BallNameRed" xml:space="preserve">
+    <value>一颗红球</value>
+  </data>
+  <data name="LcdMod_EightBallPool_BallNameYellow" xml:space="preserve">
+    <value>一颗黄球</value>
+  </data>
+  <data name="LcdMod_EightBallPool_PocketedOpponentBallPlain" xml:space="preserve">
+    <value>击入了对手的球。</value>
+  </data>
+  <data name="LcdMod_EightBallPool_WinStraight" xml:space="preserve">
+    <value>玩家{0}以{1}颗球获胜。</value>
+  </data>
+  <data name="LcdMod_EightBallPool_WinGroupCleared" xml:space="preserve">
+    <value>玩家{0}击入全部己方球获胜。</value>
+  </data>
+  <data name="LcdMod_EightBallPool_WinLastBallFoul" xml:space="preserve">
+    <value>玩家{0}获胜。玩家{1}在最后一颗球上犯规。</value>
   </data>
   <data name="LcdMod_EightBallPool_TableClearedNewRack" xml:space="preserve">
     <value>桌面已清空。打开菜单进行新一轮摆球。</value>
@@ -688,6 +835,12 @@
   </data>
   <data name="LcdMod_Ftue_RadarCamera_Line2" xml:space="preserve">
     <value>滚动以缩放雷达地图。</value>
+  </data>
+  <data name="LcdMod_Ftue_Game2048Controls_Line1" xml:space="preserve">
+    <value>点击棋盘取得控制权，然后用方向键或 WASD 滑动方块。</value>
+  </data>
+  <data name="LcdMod_Ftue_Game2048Controls_Line2" xml:space="preserve">
+    <value>按 Esc 交还控制权。</value>
   </data>
   <data name="LcdMod_MediaPlayer_Title" xml:space="preserve">
     <value>媒体播放器 - (实验性)</value>
@@ -1541,6 +1694,24 @@
   </data>
   <data name="LcdMod_Games_NewGamePrompt" xml:space="preserve">
     <value>要开始新游戏吗？当前游戏将会丢失。</value>
+  </data>
+  <data name="LcdMod_Games_ControlBusy" xml:space="preserve">
+    <value>另一名玩家正在控制此会话。</value>
+  </data>
+  <data name="LcdMod_Game2048_Score" xml:space="preserve">
+    <value>分数</value>
+  </data>
+  <data name="LcdMod_Game2048_YouWon" xml:space="preserve">
+    <value>你赢了！</value>
+  </data>
+  <data name="LcdMod_Game2048_BoardSize" xml:space="preserve">
+    <value>棋盘大小</value>
+  </data>
+  <data name="LcdMod_Game2048_EndlessOn" xml:space="preserve">
+    <value>无尽模式：开</value>
+  </data>
+  <data name="LcdMod_Game2048_EndlessOff" xml:space="preserve">
+    <value>无尽模式：关</value>
   </data>
   <data name="LcdMod_Games_GameOver" xml:space="preserve">
     <value>游戏结束</value>

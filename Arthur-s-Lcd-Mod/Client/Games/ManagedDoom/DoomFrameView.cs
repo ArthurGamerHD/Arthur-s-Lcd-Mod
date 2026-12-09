@@ -2,10 +2,10 @@ using System;
 using Acrux.Core;
 using Acrux.Rendering;
 using LcdMod.Client.Apps;
-using LcdMod.Client.Games.ManagedDoom;
+using LcdMod.Client.Apps.Games;
 using VRageMath;
 
-namespace LcdMod.Client.Apps.Games
+namespace LcdMod.Client.Games.ManagedDoom
 {
     /// <summary>Draws the latest Doom framebuffer as a single generated texture behind the Games input layer.</summary>
     internal sealed class DoomFrameView : VisualElement

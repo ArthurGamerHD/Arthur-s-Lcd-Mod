@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl xmlns="https://github.com/ArthurGamerHD/AcruxUI"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:apps="using:LcdMod.Client.Games.EightBallPool"
+             x:Class="LcdMod.Client.Games.EightBallPool.EightBallPoolView"
+             x:DataType="LcdMod.Client.Games.EightBallPool.EightBallPoolViewModel"
+             Design.DataContext="{x:Static apps:EightBallPoolViewModelPreview.Default}">
+  <!-- The table itself is the game's sprites, drawn into the slot; this view is everything around it. -->
+  <Grid RowDefinitions="Auto * Auto" ColumnDefinitions="* Auto" Margin="{Binding OuterMargin}">
+    <Grid Grid.ColumnSpan="2" ColumnDefinitions="* Auto" RowDefinitions="Auto Auto">
+      <TextBlock Grid.RowSpan="2" Text="{Binding Status}" FontFamily="White" FontSize="{Binding FontSize}" Foreground="#ECF0F1"
+                 TextWrapping="Wrap" VerticalAlignment="Center" />
+      <TextBlock Grid.Column="1" Text="{Binding Shots}" FontFamily="White" FontSize="{Binding FontSize}" Foreground="#ECF0F1"
+                 Margin="{Binding ShotsMargin}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+      <!-- Keeps its room while the bar is hidden, so aiming never moves the table. -->
+      <Border Grid.Row="1" Grid.Column="1" Height="{Binding PowerRowHeight}" Margin="{Binding ShotsMargin}" Padding="{Binding PowerRowPadding}">
+        <ProgressBar HorizontalAlignment="Right" Width="{Binding PowerBarWidth}" Height="{Binding PowerBarHeight}" Minimum="0" Maximum="1" Value="{Binding Power}"
+                     IsVisible="{Binding ShowPower}" />
+      </Border>
+    </Grid>
+    <apps:PoolTableSlot Grid.Row="1" Margin="{Binding TableMargin}" />
+    <Border Grid.Row="2" Grid.ColumnSpan="2" IsVisible="{Binding IsNarrow}" Padding="4" >
+      <Grid ColumnDefinitions="* 4 *" >
+        <apps:EightBallPoolPlayerView DataContext="{Binding PlayerOne}" Margin="{Binding LeftPanelMargin}" />
+        <apps:EightBallPoolPlayerView Grid.Column="2" DataContext="{Binding PlayerTwo}" Margin="{Binding RightPanelMargin}" />
+      </Grid>
+    </Border>
+    <StackPanel Grid.Row="1" Grid.Column="1" Width="{Binding SidePanelWidth}" IsVisible="{Binding IsWide}" Spacing="{Binding SidePanelSpacing}"
+                VerticalAlignment="Center" Margin="{Binding SidePanelMargin}">
+      <apps:EightBallPoolPlayerView DataContext="{Binding PlayerOne}" />
+      <apps:EightBallPoolPlayerView DataContext="{Binding PlayerTwo}" />
+    </StackPanel>
+  </Grid>
+</UserControl>

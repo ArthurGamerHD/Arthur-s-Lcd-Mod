@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl xmlns="https://github.com/ArthurGamerHD/AcruxUI"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:apps="using:LcdMod.Client.Games.EightBallPool"
+             xmlns:ext="using:LcdMod.Client.Apps.Views.Extensions"
+             x:Class="LcdMod.Client.Games.EightBallPool.EightBallPoolPlayerView"
+             x:DataType="LcdMod.Client.Games.EightBallPool.EightBallPoolPlayerViewModel"
+             Design.DataContext="{x:Static apps:EightBallPoolPlayerViewModelPreview.Default}">
+  <Grid>
+    <Border Background="#A0101010" BorderBrush="{Binding Color}" BorderThickness="1" CornerRadius="4"
+            IsVisible="{Binding IsActive}" />
+    <StackPanel Spacing="{Binding Spacing}" Margin="{Binding Padding}">
+      <TextBlock Text="{Binding Label}" Foreground="{Binding Color}" FontFamily="White" FontSize="{Binding FontSize}"
+                 TextTrimming="CharacterEllipsis" />
+      <Grid>
+        <apps:PoolRailView Height="{Binding RailHeight}" Balls="{Binding Balls}" BallStyle="{Binding BallStyle}"
+                           Version="{Binding BallsVersion}" />
+        <TextBlock Text="{ext:loc LcdMod_EightBallPool_NoBalls}" IsVisible="{Binding IsEmpty}" FontFamily="White"
+                   FontSize="{Binding SmallFontSize}" Foreground="#96ECF0F1" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Grid>
+    </StackPanel>
+  </Grid>
+</UserControl>

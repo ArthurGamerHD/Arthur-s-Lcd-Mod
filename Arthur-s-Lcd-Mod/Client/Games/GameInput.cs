@@ -42,6 +42,22 @@ namespace LcdMod.Client.Games
         PointerCursor CursorAt(Vector2 position);
     }
 
+    /// <summary>
+    /// Optional for an <see cref="IGameInput"/> that aims by dragging: the primary button's press, the pointer while
+    /// it is held (also past the game's edges) and its release.
+    /// </summary>
+    public interface IGameDragInput
+    {
+        void PointerPressed(Vector2 position);
+
+        void PointerDragged(Vector2 position);
+
+        /// <summary>True when the release ended a drag, which then is not also reported as a click.</summary>
+        bool PointerDragReleased(Vector2 position);
+
+        void PointerDragCancelled();
+    }
+
     /// <summary>A view model exposing the running game's input to the games view.</summary>
     public interface IGameInputSource
     {

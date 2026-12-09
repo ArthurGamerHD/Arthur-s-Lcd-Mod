@@ -46,11 +46,39 @@ namespace LcdMod.Client.Apps.Games
                 input.PointerMoved(point);
         }
 
+        internal override void PointerPressed(Vector2 point)
+        {
+            var drag = Input as IGameDragInput;
+            if (drag != null)
+                drag.PointerPressed(point);
+        }
+
+        internal override void PointerMoved(Vector2 point, Vector2 delta)
+        {
+            IGameInput input = Input;
+            if (input == null)
+                return;
+            input.PointerMoved(point);
+            var drag = input as IGameDragInput;
+            if (drag != null)
+                drag.PointerDragged(point);
+        }
+
         internal override void PointerReleased(Vector2 point, bool clicked)
         {
             IGameInput input = Input;
+            var drag = input as IGameDragInput;
+            if (drag != null && drag.PointerDragReleased(point))
+                return;
             if (clicked && input != null)
                 input.PointerClicked(GamePointerButton.Primary, point);
+        }
+
+        internal override void PointerCaptureLost()
+        {
+            var drag = Input as IGameDragInput;
+            if (drag != null)
+                drag.PointerDragCancelled();
         }
 
         internal override void SecondaryPointerReleased(Vector2 point, bool clicked)

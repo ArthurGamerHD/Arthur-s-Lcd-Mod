@@ -508,6 +508,28 @@ namespace LcdMod.Client
         
         
 
+        [NetworkCallback(typeof(PacketDoomSync), NetworkCallbackFilter.FromServer | NetworkCallbackFilter.IsClient)]
+        public void HandleDoomSync(PacketDoomSync packet)
+        {
+            HandleLocalDoomSync(packet);
+        }
+
+        public void HandleLocalDoomSync(PacketDoomSync packet)
+        {
+            DoomNetSync.Receive(packet);
+        }
+
+        [NetworkCallback(typeof(PacketGameControl), NetworkCallbackFilter.FromServer | NetworkCallbackFilter.IsClient)]
+        public void HandleGameControl(PacketGameControl packet)
+        {
+            HandleLocalGameControl(packet);
+        }
+
+        public void HandleLocalGameControl(PacketGameControl packet)
+        {
+            LcdMod.Client.Games.GameControlSession.Receive(packet);
+        }
+
         [NetworkCallback(typeof(PacketSyncMediaPlayerCommand), NetworkCallbackFilter.FromServer | NetworkCallbackFilter.IsClient)]
         public void HandleSyncMediaPlayerCommand(PacketSyncMediaPlayerCommand packet)
         {
