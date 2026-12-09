@@ -82,7 +82,7 @@ if [ $ALLOW_DIRTY -eq 0 ] && [ -n "$(git -C "$REPO" status --porcelain)" ]; then
 fi
 
 VERSION="$(grep -o '<Version>[^<]*</Version>' "$PROJECT_DIR/Directory.Build.props" "$PROJECT" 2>/dev/null |
-  head -1 | sed 's/.*<Version>\(.*\)<\/Version>.*/\1/')"
+  head -1 | sed 's/.*<Version>\(.*\)<\/Version>.*/\1/' || true)"
 
 if [ -z "$FOLDER" ]; then
   OUTPUT="$(ini_value "$PROJECT_DIR/mdk.local.ini" output mdk)"
