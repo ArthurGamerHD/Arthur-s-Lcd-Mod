@@ -51,8 +51,8 @@ namespace LcdMod.Client.SurfaceScripts.Abstract
         /// overlay and cursor); the script only tells it what to show.
         /// </summary>
         protected LcdSurfaceLayers Layers => _layers ?? (_layers = new LcdSurfaceLayers(Surface));
-        readonly Dictionary<long, Vector2> _registeredProxyOffsets = new Dictionary<long, Vector2>();
-        readonly List<MySprite> _cachedFrame = new List<MySprite>();
+        // Render Proxy panels (Acrux UI) that show parts of this surface's frame; text panels only.
+        LcdRenderProxyHost _proxyHost;
         Color _backgroundColor;
         Color _foregroundColor;
 
@@ -62,7 +62,7 @@ namespace LcdMod.Client.SurfaceScripts.Abstract
 
         public virtual bool AsyncRender => false;
 
-        protected virtual bool ClipToBounds => _registeredProxyOffsets.Count > 0;
+        protected virtual bool ClipToBounds => _proxyHost != null && _proxyHost.HasProxies;
 
         protected long WaitForFrame;
         // The splash shows at least this long at startup.
@@ -401,6 +401,10 @@ namespace LcdMod.Client.SurfaceScripts.Abstract
             _disposed = true;
             UnpublishApp();
 
+            if (_proxyHost != null)
+                _proxyHost.Dispose();
+            _proxyHost = null;
+
             if (_retainedViewHost != null)
                 _retainedViewHost.Dispose();
             _retainedViewHost = null;
@@ -520,32 +524,16 @@ namespace LcdMod.Client.SurfaceScripts.Abstract
 
         protected RectangleF ApplyProxyOffsets(RectangleF viewBox)
         {
-            if (_registeredProxyOffsets.Count <= 0)
-                return viewBox;
+            return _proxyHost == null ? viewBox : _proxyHost.ExpandViewBox(viewBox);
+        }
 
-            float minOffsetX = 0f;
-            float minOffsetY = 0f;
-            float maxOffsetX = 0f;
-            float maxOffsetY = 0f;
-
-            foreach (var entry in _registeredProxyOffsets)
-            {
-                var offset = entry.Value;
-                if (offset.X < minOffsetX)
-                    minOffsetX = offset.X;
-                if (offset.Y < minOffsetY)
-                    minOffsetY = offset.Y;
-                if (offset.X > maxOffsetX)
-                    maxOffsetX = offset.X;
-                if (offset.Y > maxOffsetY)
-                    maxOffsetY = offset.Y;
-            }
-
-            return new RectangleF(
-                viewBox.X + minOffsetX,
-                viewBox.Y + minOffsetY,
-                viewBox.Width + (maxOffsetX - minOffsetX),
-                viewBox.Height + (maxOffsetY - minOffsetY));
+        void ProxiesChanged()
+        {
+            if (_disposed)
+                return;
+            LayoutChanged();
+            InvalidateUploadedFrame();
+            RenderSprites();
         }
 
         public override void Run()
@@ -711,15 +699,18 @@ namespace LcdMod.Client.SurfaceScripts.Abstract
             
             if (panel != null && Instances.GetInstance(panel, _rotationOrSurfaceIndex) != null)
             {
-                _cachedFrame.Clear();
                 _customInfo = LocHelper.GetLoc(MOD_PREFIX + "IndexConflict");
-                DrawMessage(_cachedFrame, _customInfo, "Warning", Color.Red);
                 _customInfo += "\n" + LocHelper.GetLoc(MOD_PREFIX + "IndexConflictDetails");
                 panel.RefreshCustomInfo();
                 return;
             }
 
             Instances.Add(this);
+            if (panel != null)
+            {
+                _proxyHost = new LcdRenderProxyHost(Block, Surface);
+                _proxyHost.Changed = ProxiesChanged;
+            }
             _init = true;
         }
 
@@ -1042,7 +1033,8 @@ namespace LcdMod.Client.SurfaceScripts.Abstract
                 if (bSoD.NeedsReupload)
                     _bSoDReupload.AddRange(bSoD.Frame);
                 
-                CacheFrameForProxies(bSoD.Frame);
+                if (_proxyHost != null)
+                    _proxyHost.Publish(new List<MySprite>(bSoD.Frame));
                 NotifyRendered();
             }
             catch (Exception e2)
@@ -1632,7 +1624,7 @@ namespace LcdMod.Client.SurfaceScripts.Abstract
             _queueRenders = true;
         }
 
-        // Renders the queued screens in order, render proxies last so they mirror their hosts' new frames.
+        // Renders the queued screens in order.
         internal static void FlushFrameRenders()
         {
             _queueRenders = false;
@@ -1651,16 +1643,13 @@ namespace LcdMod.Client.SurfaceScripts.Abstract
 
         static void FlushQueuedRenders()
         {
-            for (int pass = 0; pass < 2; pass++)
+            for (int i = 0; i < QueuedRenders.Count; i++)
             {
-                for (int i = 0; i < QueuedRenders.Count; i++)
-                {
-                    SurfaceScriptBase screen = QueuedRenders[i];
-                    if (!screen._renderQueued || (screen is RenderProxySurfaceScript) != (pass == 1))
-                        continue;
-                    screen._renderQueued = false;
-                    screen.RequestRender(screen._queuedForce, screen._queuedCursorOnly);
-                }
+                SurfaceScriptBase screen = QueuedRenders[i];
+                if (!screen._renderQueued)
+                    continue;
+                screen._renderQueued = false;
+                screen.RequestRender(screen._queuedForce, screen._queuedCursorOnly);
             }
             QueuedRenders.Clear();
         }
@@ -1692,12 +1681,11 @@ namespace LcdMod.Client.SurfaceScripts.Abstract
             try
             {
                 var spriteList = PrepareSpritesForRender(RenderFrame(GetSprites), Block?.CubeGrid?.EntityId ?? 0);
-                CacheFrameForProxies(spriteList);
                 var renderList = ClipToBounds ? ClipSpriteListToSurfaceBounds(spriteList) : spriteList;
                 LastRenderFrame = currentFrame;
                 var backgroundColor = Surface.ScriptBackgroundColor;
                 var renderOpacity = GetRenderOpacity();
-                bool published = PublishProxyFrame(spriteList);
+                bool published = _proxyHost != null && _proxyHost.Publish(spriteList);
                 bool uploaded = UpdateUploadedFrame(renderList, backgroundColor, renderOpacity, currentFrame);
 #if DEBUG
                 profiledSprites = renderList.Count;
@@ -1792,33 +1780,7 @@ namespace LcdMod.Client.SurfaceScripts.Abstract
         protected void InvalidateUploadedFrame()
         {
             _hasUploadedFrame = false;
-            _hasPublishedFrame = false;
         }
-
-        // Proxies render from this surface's unclipped frame, so they must be notified when content outside this
-        // surface changes (such as the cursor over a proxy) even if the clipped upload is identical.
-        bool PublishProxyFrame(List<MySprite> sprites)
-        {
-            if (_registeredProxyOffsets.Count <= 0)
-            {
-                _hasPublishedFrame = false;
-                return false;
-            }
-
-            bool same = _hasPublishedFrame && sprites.Count == _publishedFrame.Count;
-            for (int i = 0; same && i < sprites.Count; i++)
-                same = SameSprite(sprites[i], _publishedFrame[i]);
-            if (same)
-                return false;
-
-            _publishedFrame.Clear();
-            _publishedFrame.AddRange(sprites);
-            _hasPublishedFrame = true;
-            return true;
-        }
-
-        readonly List<MySprite> _publishedFrame = new List<MySprite>();
-        bool _hasPublishedFrame;
 
         static bool SameSprite(MySprite left, MySprite right)
         {
@@ -2340,73 +2302,6 @@ namespace LcdMod.Client.SurfaceScripts.Abstract
         protected virtual List<MySprite> RenderFrame(Func<List<MySprite>> sprites)
         {
             return sprites();
-        }
-
-        void CacheFrameForProxies(IEnumerable<MySprite> spriteList)
-        {
-            if (_registeredProxyOffsets.Count <= 0 || spriteList == null)
-                return;
-
-            _cachedFrame.Clear();
-            _cachedFrame.AddRange(spriteList);
-        }
-
-        public List<MySprite> GetCachedFrame()
-        {
-            if (_cachedFrame.Count > 0)
-                return _cachedFrame;
-
-            return GetSprites();
-        }
-
-        public bool RegisterProxy(long proxyKey, Vector2 offset)
-        {
-            Vector2 existing;
-            bool hadExisting = _registeredProxyOffsets.TryGetValue(proxyKey, out existing);
-            if (hadExisting && existing == offset)
-                return true;
-
-            _registeredProxyOffsets[proxyKey] = offset;
-            if (!TryLayoutChangedForProxy())
-            {
-                if (hadExisting)
-                    _registeredProxyOffsets[proxyKey] = existing;
-                else
-                    _registeredProxyOffsets.Remove(proxyKey);
-
-                return false;
-            }
-
-            return true;
-        }
-
-        public bool UnregisterProxy(long proxyKey)
-        {
-            Vector2 existing;
-            if (!_registeredProxyOffsets.TryGetValue(proxyKey, out existing))
-                return true;
-
-            _registeredProxyOffsets.Remove(proxyKey);
-            if (!TryLayoutChangedForProxy())
-            {
-                _registeredProxyOffsets[proxyKey] = existing;
-                return false;
-            }
-
-            return true;
-        }
-
-        bool TryLayoutChangedForProxy()
-        {
-            try
-            {
-                LayoutChanged();
-                return true;
-            }
-            catch (NullReferenceException)
-            {
-                return false;
-            }
         }
 
         public abstract void SafeRun();

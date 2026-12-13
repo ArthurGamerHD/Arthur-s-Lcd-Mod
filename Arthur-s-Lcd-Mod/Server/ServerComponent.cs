@@ -28,6 +28,7 @@ namespace LcdMod.Server
         readonly Dictionary<long, IMyCubeGrid> _trackedGrids = new Dictionary<long, IMyCubeGrid>();
         readonly Dictionary<long, Dictionary<long, long>> _gridRemaps = new Dictionary<long, Dictionary<long, long>>();
         readonly HashSet<IMyEntity> _entities = new HashSet<IMyEntity>();
+        bool _started;
         readonly NpcMarketService _npcMarket;
         readonly AudioBroadcastServerService _audioBroadcast;
         readonly GridImageServerService _images;
@@ -87,6 +88,10 @@ namespace LcdMod.Server
 
                 foreach (var entity in _entities)
                     _images.EnsureReferencedImages(entity as IMyCubeGrid);
+
+                foreach (var entity in _entities)
+                    RenderProxyMigration.MigrateGrid(entity as IMyCubeGrid);
+                _started = true;
 
                 _entities.Clear();
             }
@@ -304,6 +309,10 @@ namespace LcdMod.Server
             grid.OnGridMerge += GridMerged;
 
             RemapHelper.RemapGrid(grid, GetRemap(grid));
+            // After the remap, so a pasted proxy points at the pasted host. Grids loaded with the world wait for
+            // BeforeStart, when their panels are ready to switch scripts.
+            if (_started)
+                RenderProxyMigration.MigrateGrid(grid);
         }
 
         void UntrackGrid(IMyCubeGrid grid)

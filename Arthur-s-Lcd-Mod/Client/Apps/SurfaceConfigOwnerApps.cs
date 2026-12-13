@@ -9,26 +9,6 @@ using VRage.Game.GUI.TextPanel;
 namespace LcdMod.Client.Apps
 {
     /// <summary>
-    /// Persisted identity and schema owner for RenderProxySurfaceScript. Rendering behavior remains
-    /// on the surface during this migration.
-    /// </summary>
-    [LcdApp(25)]
-    [ConfigComponent(Constants.APP, typeof(RenderProxyConfigComponent), PropertyName = "RenderProxyComponent")]
-    [ConfigComponent(Constants.RENDER_PROXY_REFERENCE, typeof(BlockReferenceConfigComponent), PropertyName = "RenderProxyReferenceComponent")]
-    internal sealed partial class RenderProxyApp : App
-    {
-        public RenderProxyApp(IAppHost host) : base(host)
-        {
-            SetContent(new RenderProxy.RenderProxyView
-            {
-                DataContext = new RenderProxy.RenderProxyViewModel(this)
-            });
-        }
-        public override void Update() { }
-        public override List<MySprite> GetSprites() { return new List<MySprite>(); }
-    }
-
-    /// <summary>
     /// Persisted identity for the shared games surface. Individual game objects remain outside the
     /// normal app factory/lifecycle until the nested-app work is designed.
     /// </summary>

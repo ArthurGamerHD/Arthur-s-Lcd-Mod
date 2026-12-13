@@ -143,16 +143,19 @@ namespace LcdMod
             }
 
             if (!IsDedicatedServer)
+                LcdMod.Client.SurfaceScripts.SurfaceScriptFactoryApi.Load();
+
+            // Screens are drawn by Acrux UI; the client starts once its API is available. A dedicated server connects
+            // too, only to move Render Proxy panels to Acrux UI (RenderProxyMigration).
+            Acrux.Toolkit.Ui.ClientName = "Arthur's LCD Mod";
+            Acrux.Toolkit.AcruxUiToolkitClient.Connect(ACRUX_UI_TOOLKIT_REPLY_CHANNEL, () =>
             {
-                // Screens are drawn by Acrux UI; the client starts once its API is available.
-                Acrux.Toolkit.Ui.ClientName = "Arthur's LCD Mod";
-                Acrux.Toolkit.AcruxUiToolkitClient.Connect(ACRUX_UI_TOOLKIT_REPLY_CHANNEL, () =>
-                {
-                    LogHelper.LogInfo("Connected to Acrux UI");
-                    Client = new LcdModClientComponent(this);
-                    Client.LoadData();
-                });
-            }
+                LogHelper.LogInfo("Connected to Acrux UI");
+                if (IsDedicatedServer)
+                    return;
+                Client = new LcdModClientComponent(this);
+                Client.LoadData();
+            });
         }
 
         const long ACRUX_UI_TOOLKIT_REPLY_CHANNEL = (LcdMod.Common.Helpers.Constants.WORKSHOP_ID << 8) | 4L;
@@ -170,8 +173,8 @@ namespace LcdMod
 
             Client?.UnloadData();
             Server?.UnloadData();
-            if (!IsDedicatedServer)
-                Acrux.Toolkit.AcruxUiToolkitClient.Disconnect();
+            LcdMod.Client.SurfaceScripts.SurfaceScriptFactoryApi.Unload();
+            Acrux.Toolkit.AcruxUiToolkitClient.Disconnect();
             Client = null;
             Server = null;
             UnregisterSingleton();

@@ -26,7 +26,6 @@ public sealed class AppTypeStabilityTests
         ["SessionDebug"] = 21,
         ["Thrust"] = 22,
         ["ButtonPanel"] = 23,
-        ["RenderProxy"] = 25,
         ["Games"] = 26,
         ["BSoDTest"] = 27,
         ["MediaPlayer"] = 28,
@@ -39,7 +38,9 @@ public sealed class AppTypeStabilityTests
 
     static readonly IReadOnlyDictionary<string, int> RetiredAppIds = new Dictionary<string, int>
     {
-        ["VisibleTreeDebug"] = 24
+        ["VisibleTreeDebug"] = 24,
+        // Render Proxy moved to Acrux UI (Acrux_RenderProxy); RenderProxyMigration reads its old settings.
+        ["RenderProxy"] = 25
     };
 
     [Fact]

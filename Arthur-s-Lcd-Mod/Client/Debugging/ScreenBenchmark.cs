@@ -56,7 +56,7 @@ namespace LcdMod.Client.Debugging
             {
                 var interactive = surface as InteractiveSurfaceScript;
                 // Proxy look-at forwards to its host; running both would exercise the same UI twice.
-                if (interactive != null && interactive.Block != null && !(interactive is RenderProxySurfaceScript))
+                if (interactive != null && interactive.Block != null)
                     screens.Add(new ScreenState { Screen = interactive });
             }
             screens.Sort((a, b) =>

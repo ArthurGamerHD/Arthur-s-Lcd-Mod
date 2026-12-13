@@ -986,36 +986,18 @@ namespace LcdMod.Common.Config.Components
         }
     }
 
+    /// <summary>
+    /// Settings of the retired LCD mod Render Proxy (app 25), kept so saved configs still deserialize and
+    /// RenderProxyMigration can move them to Acrux UI's Render Proxy.
+    /// </summary>
     [ProtoContract]
     public sealed class RenderProxyConfigComponent : ConfigComponent
     {
         [ProtoMember(1)]
-        [TerminalControlSlider(
-            5700,
-            "SliderProxyX",
-            MOD_PREFIX + "ProxyOffsetX",
-            -16f,
-            16f,
-            "0",
-            Slot = APP)]
         public sbyte XAxisOffset { get; set; }
         [ProtoMember(2)]
-        [TerminalControlSlider(
-            5800,
-            "SliderProxyY",
-            MOD_PREFIX + "ProxyOffsetY",
-            -16f,
-            16f,
-            "0",
-            Slot = APP)]
         public sbyte YAxisOffset { get; set; }
         [ProtoMember(3)]
-        [TerminalControlSwitch(
-            5900,
-            "ProxyAutoAdjustSwitch",
-            MOD_PREFIX + "EnableAutoAdjust",
-            Slot = APP,
-            Tooltip = MOD_PREFIX + "EnableAutoAdjust_Tooltip")]
         public bool EnableAutoAdjust { get; set; } = true;
 
         public override ConfigComponent Clone()

@@ -157,9 +157,6 @@ namespace LcdMod.Client.Terminal.Controls.Generic
             if (provider is DockingAlignment)
                 return Constants.DOCKABLE_REFERENCE;
 
-            if (provider is RenderProxySurfaceScript)
-                return Constants.RENDER_PROXY_REFERENCE;
-
             return null;
         }
     }

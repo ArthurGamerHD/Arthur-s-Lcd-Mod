@@ -13,7 +13,6 @@ using LcdMod.Client.Terminal.Controls.Generic;
 using LcdMod.Client.Terminal.Controls.Gps;
 using LcdMod.Client.Terminal.Controls.Interactive;
 using LcdMod.Client.Terminal.Controls.Markdown;
-using LcdMod.Client.Terminal.Controls.Proxy;
 using LcdMod.Client.Terminal.Controls.Scale;
 using LcdMod.Common.Helpers;
 using Sandbox.Game.GameSystems.TextSurfaceScripts;
@@ -170,7 +169,6 @@ namespace LcdMod.Client.Terminal
             AddRegistration(registrations, 5501, new ButtonClearGridSnapshot());
 
             AddRegistration(registrations, 5600, new ComboboxSorting());
-            AddRegistration(registrations, 6000, new ButtonProxyAuto());
         }
 
         static void AddRegistration(
