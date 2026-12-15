@@ -18,6 +18,7 @@ namespace LcdMod.Client.Helpers
 {
     public static class TextInputHelper
     {
+        //todo: Migrate this helper to acrux
         static bool _wasOpened;
 
         static readonly MyDefinitionId CockpitId =
