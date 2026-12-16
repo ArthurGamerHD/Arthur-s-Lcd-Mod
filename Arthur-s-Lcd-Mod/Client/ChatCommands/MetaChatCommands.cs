@@ -1,3 +1,4 @@
+using Acrux.Dialogs;
 using Generated;
 using LcdMod.ChatCommandsGenerated;
 using LcdMod.Client.Helpers;
@@ -13,11 +14,11 @@ namespace LcdMod.Client.ChatCommands
         [ChatCommand("Help")]
         public static void CommandHelp()
         {
-            TextInputHelper.SpawnForLocalPlayer(
+            NativeDialogs.OpenNativeTextBox(
                 LocHelper.GetLoc("LcdMod_ChatCommand_Help_Title"),
-                null,
-                CommandManager.GetReport(),
                 LocHelper.GetLoc("LcdMod_ChatCommand_Help_Subtitle"),
+                CommandManager.GetReport(),
+                null,
                 true);
         }
     }

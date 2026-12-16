@@ -89,11 +89,11 @@ namespace LcdMod.Client.Apps
                 Instances = MediaVisualizerSettingsResolver.Expand(VisualizerInstances)
             };
             string xml = MyAPIGateway.Utilities.SerializeToXML(document);
-            TextInputHelper.SpawnForLocalPlayer(
+            Acrux.Dialogs.NativeDialogs.OpenNativeTextBox(
                 LocHelper.GetLoc(Constants.MOD_PREFIX + "MediaPlayer_VisualizerXmlTitle"),
-                edited => ImportVisualizerXml(xml, edited),
+                Title,
                 xml,
-                Title);
+                edited => ImportVisualizerXml(xml, edited));
         }
 
         void ImportVisualizerXml(string original, string edited)

@@ -1,4 +1,5 @@
 #if DEBUG || EXPERIMENTAL
+using Acrux.Dialogs;
 using System.Linq;
 using Generated;
 using LcdMod.Client.Helpers;
@@ -28,11 +29,11 @@ namespace LcdMod.Client.ChatCommands
         [ChatCommand("TextInput")]
         public static void TextInput(string[] strings)
         {
-            TextInputHelper.SpawnForLocalPlayer(
+            NativeDialogs.OpenNativeTextBox(
                 strings.FirstOrDefault(),
-                s => MyAPIGateway.Utilities.ShowNotification("User typed: " + s),
+                strings.Length > 1 ? strings[1] : string.Empty,
                 "Hello World!",
-                strings.Length > 1 ? strings[1] : string.Empty);
+                s => MyAPIGateway.Utilities.ShowNotification("User typed: " + s));
         }
 
         /// <summary>

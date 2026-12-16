@@ -12,9 +12,6 @@
                 <guid>53382c89-f012-4593-a96c-12c3bb89dbac</guid> <!-- Grid image manifest -->
                 <guid>965fd5b6-df4d-499d-9f2c-51602451416f</guid> <!-- Grid image payloads -->
                 <guid>b3f0c6d2-5a41-4e8f-9d27-6c1e8a4b7f15</guid> <!-- Grid snapshots -->
-                <!-- Also declared by Acrux UI and Minimap, so each survives in a world without the mod that owns it. -->
-                <guid>0a69f110-99ef-4fe0-9cc7-7dc848f7833f</guid> <!-- Acrux UI: Render Proxy settings -->
-                <guid>f74a55c1-c046-4091-8e74-3d45f43dd5f0</guid> <!-- Minimap: map screen settings -->
             </RegisteredStorageGuids>
         </EntityComponent>
     </EntityComponents>

@@ -1,3 +1,4 @@
+using Acrux.Dialogs;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -176,8 +177,8 @@ namespace LcdMod.Client.Games.Minesweeper
             ini.SetComment(CUSTOM_DATA_KEY, "Width", $"2-{MAX_SIZE}");
             ini.SetComment(CUSTOM_DATA_KEY, "Height", $"2-{MAX_SIZE}");
             ini.SetComment(CUSTOM_DATA_KEY, "Mines", $"1-{MAX_BOMB}");
-            TextInputHelper.SpawnForLocalPlayer(LocHelper.GetLoc(MOD_PREFIX + "Minesweeper"), LoadDifficultyIni,
-                ini.ToString());
+            NativeDialogs.OpenNativeTextBox(LocHelper.GetLoc(MOD_PREFIX + "Minesweeper"), string.Empty, ini.ToString(),
+                LoadDifficultyIni);
         }
 
         void LoadDifficultyIni(string obj)

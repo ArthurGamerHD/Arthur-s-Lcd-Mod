@@ -38,12 +38,6 @@
             <Selectable>false</Selectable>
         </LCDTextureDefinition>
 
-        <LCDTextureDefinition> <!-- Remap of Vanilla "Search" sprite -->
-            <Id Type="LCDTextureDefinition" Subtype="Search"/>
-            <SpritePath>Textures/GUI/Icons/HUD 2017/F1Icon.png</SpritePath>
-            <Selectable>false</Selectable>
-        </LCDTextureDefinition>
-
         <LCDTextureDefinition> <!-- Remap of Vanilla Rotation Plane sprite -->
             <Id Type="LCDTextureDefinition" Subtype="RotationPlane"/>
             <SpritePath>Textures/GUI/Icons/HUD 2017/RotationPlane.png</SpritePath>

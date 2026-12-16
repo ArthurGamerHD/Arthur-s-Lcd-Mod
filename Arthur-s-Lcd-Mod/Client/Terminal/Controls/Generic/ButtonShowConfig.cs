@@ -1,3 +1,4 @@
+using Acrux.Dialogs;
 using System;
 using LcdMod.Client.Config;
 using LcdMod.Client.Helpers;
@@ -42,11 +43,11 @@ namespace LcdMod.Client.Terminal.Controls.Generic
                 }
 
                 var text = MyAPIGateway.Utilities.SerializeToXML(config);
-                TextInputHelper.SpawnForLocalPlayer(
+                NativeDialogs.OpenNativeTextBox(
                     "LCD Mod Block Config",
-                    xml => ApplyConfig(block, xml, text),
+                    block.CustomName,
                     text,
-                    block.CustomName);
+                    xml => ApplyConfig(block, xml, text));
             }
             catch (Exception e)
             {

@@ -1,5 +1,5 @@
+using Acrux.Dialogs;
 using LcdMod.Client.Config;
-using LcdMod.Client.Helpers;
 using LcdMod.Common.Config.Components;
 using Sandbox.ModAPI;
 using Sandbox.ModAPI.Interfaces.Terminal;
@@ -31,11 +31,11 @@ namespace LcdMod.Client.Terminal.Controls.Markdown
                 return;
 
             var oldText = config.RawText ?? string.Empty;
-            TextInputHelper.SpawnForLocalPlayer(
+            NativeDialogs.OpenNativeTextBox(
                 MyTexts.GetString(TITLE_ID),
-                text => ApplyText(block, oldText, text),
+                block != null ? block.CustomName : string.Empty,
                 oldText,
-                block != null ? block.CustomName : string.Empty);
+                text => ApplyText(block, oldText, text));
         }
 
         static void ApplyText(IMyTerminalBlock block, string oldText, string text)
