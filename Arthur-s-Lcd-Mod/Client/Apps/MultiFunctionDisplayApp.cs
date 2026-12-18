@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Acrux.Controls;
+using Acrux.Extensions.SpaceEngineers;
 using Generated;
 using LcdMod.Client.Apps.Abstract;
 using LcdMod.Client.Apps.MultiFunction;
@@ -125,7 +126,7 @@ namespace LcdMod.Client.Apps
         /// <summary>Takes the root window of this app's view, which every page, window and bar is shown above.</summary>
         internal void Attach(Window root)
         {
-            if (ReferenceEquals(_root, root) || root == null || !root.IsOpen)
+            if (ReferenceEquals(_root, root) || root == null || !SpaceEngineersWindow.GetIsOpen(root))
                 return;
             CloseWindows();
             for (int i = 0; i < _apps.Count; i++)
@@ -199,7 +200,7 @@ namespace LcdMod.Client.Apps
 
         void CloseWindows()
         {
-            if (_settingsWindow != null && _settingsWindow.IsOpen)
+            if (_settingsWindow != null && SpaceEngineersWindow.GetIsOpen(_settingsWindow))
                 _settingsWindow.Close();
             foreach (Window window in new Window[] { _bar, _startMenu, _snapPreview, _settingsWindow })
                 if (window != null)
@@ -244,7 +245,7 @@ namespace LcdMod.Client.Apps
                 AppSchemaRegistry.EnsureSchema(current, app.Info.AppType);
                 app.Rebind(current);
                 SafeLayoutChanged(app);
-                if (_settingsModel != null && ReferenceEquals(_settingsTarget, app) && _settingsWindow != null && _settingsWindow.IsOpen)
+                if (_settingsModel != null && ReferenceEquals(_settingsTarget, app) && _settingsWindow != null && SpaceEngineersWindow.GetIsOpen(_settingsWindow))
                     _settingsModel.Rows = BuildSettingRows(app);
             }
         }
@@ -312,7 +313,7 @@ namespace LcdMod.Client.Apps
 
             for (int i = 0; i < _apps.Count; i++)
                 ApplyMode(_apps[i]);
-            if (_startMenu != null && _startMenu.IsOpen)
+            if (_startMenu != null && SpaceEngineersWindow.GetIsOpen(_startMenu))
                 PlaceStartMenu();
             CloseSnapPreview();
         }
@@ -637,7 +638,7 @@ namespace LcdMod.Client.Apps
             int index = _apps.IndexOf(app);
             _apps.Remove(app);
             _model.OpenAppList.Remove(app);
-            if (ReferenceEquals(_settingsTarget, app) && _settingsWindow != null && _settingsWindow.IsOpen)
+            if (ReferenceEquals(_settingsTarget, app) && _settingsWindow != null && SpaceEngineersWindow.GetIsOpen(_settingsWindow))
                 _settingsWindow.Close();
             if (ReferenceEquals(_lastActive, app))
                 _lastActive = null;
@@ -757,7 +758,7 @@ namespace LcdMod.Client.Apps
         {
             if (_root == null)
                 return;
-            if (_startMenu != null && _startMenu.IsOpen)
+            if (_startMenu != null && SpaceEngineersWindow.GetIsOpen(_startMenu))
             {
                 CloseStartMenu();
                 return;
@@ -769,7 +770,7 @@ namespace LcdMod.Client.Apps
                 _startMenu = new StartMenuView { DataContext = _model };
                 _startMenu.Deactivated += () =>
                 {
-                    if (_startMenu != null && _startMenu.IsOpen)
+                    if (_startMenu != null && SpaceEngineersWindow.GetIsOpen(_startMenu))
                         CloseStartMenu();
                 };
             }
@@ -780,7 +781,7 @@ namespace LcdMod.Client.Apps
 
         void CloseStartMenu()
         {
-            if (_startMenu == null || !_startMenu.IsOpen)
+            if (_startMenu == null || !SpaceEngineersWindow.GetIsOpen(_startMenu))
                 return;
             _startMenu.Close();
             _model.IsStartMenuOpen = false;
@@ -880,7 +881,7 @@ namespace LcdMod.Client.Apps
 
         void FlushSettingValues()
         {
-            if (_settingsModel == null || _settingsWindow == null || !_settingsWindow.IsOpen)
+            if (_settingsModel == null || _settingsWindow == null || !SpaceEngineersWindow.GetIsOpen(_settingsWindow))
                 return;
             long frame = MyAPIGateway.Session.GameplayFrameCounter;
             var rows = _settingsModel.Rows;
@@ -930,7 +931,7 @@ namespace LcdMod.Client.Apps
                 return;
             if (_settingsWindow != null)
             {
-                if (_settingsWindow.IsOpen)
+                if (SpaceEngineersWindow.GetIsOpen(_settingsWindow))
                     _settingsWindow.Close();
                 _settingsWindow.Dispose();
             }
@@ -1079,14 +1080,14 @@ namespace LcdMod.Client.Apps
             if (_snapPreview == null)
                 _snapPreview = new SnapPreviewView { DataContext = _model, ShowActivated = false };
             Place(_snapPreview, ZoneRect(zone));
-            if (!_snapPreview.IsOpen)
+            if (!SpaceEngineersWindow.GetIsOpen(_snapPreview))
                 _snapPreview.Show(_root);
         }
 
         void CloseSnapPreview()
         {
             _snap = SnapZone.None;
-            if (_snapPreview != null && _snapPreview.IsOpen)
+            if (_snapPreview != null && SpaceEngineersWindow.GetIsOpen(_snapPreview))
                 _snapPreview.Close();
         }
 

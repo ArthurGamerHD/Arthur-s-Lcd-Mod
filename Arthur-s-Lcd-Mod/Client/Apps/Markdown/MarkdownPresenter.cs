@@ -8,6 +8,7 @@ using Acrux.Core.Invalidation;
 using Acrux.Core.PropertySystem;
 using Acrux.Layout;
 using Acrux.Rendering;
+using LcdMod.Client.Extensions;
 using LcdMod.Client.Helpers;
 using LcdMod.Client.Markdown;
 using LcdMod.Client.Markdown.Inline;
@@ -61,7 +62,7 @@ namespace LcdMod.Client.Apps.Markdown
                 return;
             _built = document;
             _builtSize = FontSize;
-            var root = new StackPanel { StyleClass = "md-document" };
+            var root = new StackPanel().WithClass("md-document");
             if (document != null)
                 AddBlocks(root, document.Blocks);
             Child = root;
@@ -94,51 +95,48 @@ namespace LcdMod.Client.Apps.Markdown
             if (code != null)
                 return new Border
                 {
-                    StyleClass = "md-code",
                     Child = new TextBlock
                     {
-                        StyleClass = "md-code-text",
                         Text = (code.Text ?? string.Empty).Replace("\r\n", "\n").TrimEnd('\n'),
                         FontFamily = CODE_FONT,
                         FontSize = FontSize * .82f,
                         TextWrapping = TextWrapping.Wrap
-                    }
-                };
+                    }.WithClass("md-code-text")
+                }.WithClass("md-code");
             var quote = block as BlockQuoteBlock;
             if (quote != null)
             {
-                var content = new StackPanel { StyleClass = "md-quote-content" };
+                var content = new StackPanel().WithClass("md-quote-content");
                 AddBlocks(content, quote.Children);
-                var grid = new Grid { StyleClass = "md-quote" };
-                grid.SetColumnDefinitions(GridLength.Auto, new GridLength(1, GridUnitType.Star));
-                grid.Set(new Border { StyleClass = "md-quote-bar" }, 0, 0);
-                grid.Set(content, 1, 0);
+                var grid = new Grid().WithClass("md-quote");
+                grid.ColumnDefinitions = new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star) };
+                grid.AddChild(new Border().WithClass("md-quote-bar").InCell(0, 0));
+                grid.AddChild(content.InCell(1, 0));
                 return grid;
             }
             var list = block as ListBlock;
             if (list != null)
                 return List(list);
             if (block is ThematicBreakBlock)
-                return new Border { StyleClass = "md-rule" };
+                return new Border().WithClass("md-rule");
             return null;
         }
 
         VisualElement List(ListBlock list)
         {
-            var panel = new StackPanel { StyleClass = "md-list" };
+            var panel = new StackPanel().WithClass("md-list");
             for (int i = 0; i < list.Items.Count; i++)
             {
-                var content = new StackPanel { StyleClass = "md-list-item" };
+                var content = new StackPanel().WithClass("md-list-item");
                 AddBlocks(content, list.Items[i].Children);
                 var row = new Grid();
-                row.SetColumnDefinitions(GridLength.Auto, new GridLength(1, GridUnitType.Star));
-                row.Set(new TextBlock
+                row.ColumnDefinitions = new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star) };
+                row.AddChild(new TextBlock
                 {
-                    StyleClass = "md-bullet",
                     Text = list.Ordered ? (i + 1).ToString(CultureInfo.InvariantCulture) + "." : "•",
                     FontSize = FontSize
-                }, 0, 0);
-                row.Set(content, 1, 0);
+                }.WithClass("md-bullet").InCell(0, 0));
+                row.AddChild(content.InCell(1, 0));
                 panel.AddChild(row);
             }
             return panel;
@@ -148,11 +146,10 @@ namespace LcdMod.Client.Apps.Markdown
         {
             var text = new TextBlock
             {
-                StyleClass = styleClass,
                 FontFamily = "White",
                 FontSize = FontSize * scale,
                 TextWrapping = TextWrapping.Wrap
-            };
+            }.WithClass(styleClass);
             AddInlines(text.Inlines, inlines);
             text.InvalidateInlines();
             return text;

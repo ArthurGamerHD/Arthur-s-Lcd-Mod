@@ -26,7 +26,7 @@ namespace LcdMod.Client.Apps.Views
             _platform = new LcdWindowPlatform(surface, null, animations, false);
             _platform.RenderScalingProvider = () => app.WindowRenderScaling;
             View.Platform = _platform;
-            View.Open();
+            View.Show();
             GuiHost = _platform.GetGuiHost(View);
         }
 

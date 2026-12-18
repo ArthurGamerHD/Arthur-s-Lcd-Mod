@@ -4,6 +4,7 @@ using Acrux.Core;
 using Acrux.Core.Invalidation;
 using Acrux.Core.PropertySystem;
 using Acrux.Rendering;
+using LcdMod.Client.Extensions;
 using VRageMath;
 
 namespace LcdMod.Client.Apps.MediaPlayer
@@ -684,7 +685,6 @@ namespace LcdMod.Client.Apps.MediaPlayer
         {
             _slider = new Acrux.Controls.Slider
             {
-                StyleClass = "media-volume-slider",
                 Orientation = Orientation.Vertical,
                 Minimum = 0f,
                 Maximum = 1f,
@@ -694,10 +694,10 @@ namespace LcdMod.Client.Apps.MediaPlayer
                     if (VolumeChanged != null)
                         VolumeChanged(value);
                 }
-            };
+            }.WithClass("media-volume-slider");
             _slider.SetCurrentValue(Volume);
             var flyoutContent = new MediaWheelPanel { Scrolled = Scroll };
-            flyoutContent.AddChild(new Acrux.Controls.Border { StyleClass = "media-volume-flyout", Child = _slider });
+            flyoutContent.AddChild(new Acrux.Controls.Border { Child = _slider }.WithClass("media-volume-flyout"));
             Flyout = new Acrux.Controls.Primitives.Popup
             {
                 Child = flyoutContent,

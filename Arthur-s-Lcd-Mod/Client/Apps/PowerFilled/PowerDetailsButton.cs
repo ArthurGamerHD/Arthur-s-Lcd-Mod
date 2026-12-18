@@ -2,6 +2,7 @@ using Acrux.Controls;
 using Acrux.Controls.Primitives;
 using Acrux.Core.Input;
 using Acrux.Core.PropertySystem;
+using LcdMod.Client.Extensions;
 
 namespace LcdMod.Client.Apps.PowerFilled
 {
@@ -18,7 +19,7 @@ namespace LcdMod.Client.Apps.PowerFilled
         {
             _flyout = new Popup
             {
-                Child = new Border { StyleClass = "power-details", Child = _details },
+                Child = new Border { Child = _details }.WithClass("power-details"),
                 Placement = PlacementMode.Bottom,
                 IsLightDismissEnabled = true,
                 Opened = OnOpened

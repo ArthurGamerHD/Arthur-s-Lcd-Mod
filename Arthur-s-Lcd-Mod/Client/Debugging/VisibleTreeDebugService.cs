@@ -2,6 +2,7 @@
 using System;
 using LcdMod.Client.Modules.EyeTracking;
 using LcdMod.Client.SurfaceScripts.Abstract;
+using Acrux.Extensions.SpaceEngineers;
 
 namespace LcdMod.Client.Debugging
 {
@@ -17,22 +18,22 @@ namespace LcdMod.Client.Debugging
             _window.Opened += HandleOpened;
         }
 
-        public bool IsOpen => _window.IsOpen;
+        public bool IsOpen => SpaceEngineersWindow.GetIsOpen(_window);
 
         public void Open()
         {
             CaptureTarget();
-            _window.Open();
+            _window.Show();
             Refresh();
             LcdMod.Common.Helpers.LogHelper.LogInfo("[VisibleTreeDebug] open requested: target=" +
-                (_target == null ? "none" : _target.GetType().Name) + ", window open=" + _window.IsOpen);
+                (_target == null ? "none" : _target.GetType().Name) + ", window open=" + SpaceEngineersWindow.GetIsOpen(_window));
         }
 
         public void Close() { _window.Close(); }
 
         public void Update()
         {
-            if (_window.IsOpen)
+            if (SpaceEngineersWindow.GetIsOpen(_window))
                 Refresh();
         }
 

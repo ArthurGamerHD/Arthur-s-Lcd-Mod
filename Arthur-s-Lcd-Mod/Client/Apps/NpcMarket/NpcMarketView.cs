@@ -1,5 +1,6 @@
 using System;
 using Acrux.Controls;
+using Acrux.Extensions.SpaceEngineers;
 using LcdMod.Client.Market;
 using Adk.Mvvm;
 using VRageMath;
@@ -72,15 +73,13 @@ namespace LcdMod.Client.Apps.NpcMarket
             if (_modeComboBox == null)
             {
                 _modeComboBox = new ComboBox(NpcMarketApp.MarketModes, item => NpcMarketApp.GetModeLabel((NpcMarketMode)item),
-                    item => viewModel.App.SetMode((NpcMarketMode)item))
-                {
-                    OpenDirection = ComboBoxOpenDirection.Up
-                };
+                    item => viewModel.App.SetMode((NpcMarketMode)item));
+                SpaceEngineersComboBox.SetOpenDirection(_modeComboBox, ComboBoxOpenDirection.Up);
                 ModeHost.Child = _modeComboBox;
             }
             _modeComboBox.SelectedItem = viewModel.App.Mode;
-            _modeComboBox.Enabled = viewModel.ModeEnabled;
-            _modeComboBox.TextScale = viewModel.FontScale * 0.72f;
+            _modeComboBox.IsEnabled = viewModel.ModeEnabled;
+            SpaceEngineersComboBox.SetTextScale(_modeComboBox, viewModel.FontScale * 0.72f);
             SizeModeComboBox(viewModel.FontScale * 0.72f);
         }
 

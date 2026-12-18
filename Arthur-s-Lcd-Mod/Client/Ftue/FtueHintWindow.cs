@@ -3,6 +3,8 @@ using Acrux.Controls;
 using Acrux.Core;
 using Acrux.Layout;
 using Acrux.Styling;
+using Acrux.Extensions.SpaceEngineers;
+using LcdMod.Client.Extensions;
 using LcdMod.Client.Apps.Markdown;
 using LcdMod.Client.Markdown;
 using VRageMath;
@@ -25,7 +27,7 @@ namespace LcdMod.Client.Ftue
 
         public FtueHintWindow(HintPlacement placement)
         {
-            StyleClass = "ftue-hint";
+            Classes.Add("ftue-hint");
             WindowState = WindowState.Normal;
             CanMaximize = false;
             CanMinimize = false;
@@ -40,11 +42,11 @@ namespace LcdMod.Client.Ftue
             _body.SetDynamicResource(MarkdownPresenter.FontSizeProperty, "fontScale");
             bool captionsOnLeft = WindowPlatforms.CaptionButtons == CaptionButtonsPlacement.Left;
             var layout = new Grid();
-            layout.SetColumnDefinitions(GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto);
-            layout.SetRowDefinitions(GridLength.Auto, GridLength.Auto);
-            layout.Set(new Border { StyleClass = "ftue-hint-caption-space" }, captionsOnLeft ? 0 : 2, 0);
-            layout.Set(_header, 1, 0);
-            layout.Set(_body, 0, 1);
+            layout.ColumnDefinitions = new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto };
+            layout.RowDefinitions = new[] { GridLength.Auto, GridLength.Auto };
+            layout.AddChild(new Border().WithClass("ftue-hint-caption-space").InCell(captionsOnLeft ? 0 : 2, 0));
+            layout.AddChild(_header.InCell(1, 0));
+            layout.AddChild(_body.InCell(0, 1));
             _body.GridColumnSpan = 3;
             Content = layout;
             Closed += OnClosed;
@@ -68,20 +70,20 @@ namespace LcdMod.Client.Ftue
                         (i == 0 ? header : body).Blocks.Add(value.Blocks[i]);
                 _header.Document = header;
                 _body.Document = body;
-                _body.Visible = body.Blocks.Count > 0;
+                _body.IsVisible = body.Blocks.Count > 0;
             }
         }
 
         public void ShowOver(Window owner)
         {
-            if (IsOpen)
+            if (SpaceEngineersWindow.GetIsOpen(this))
                 return;
             Show(owner);
         }
 
         public void Hide()
         {
-            if (!IsOpen)
+            if (!SpaceEngineersWindow.GetIsOpen(this))
                 return;
             _closingQuietly = true;
             try

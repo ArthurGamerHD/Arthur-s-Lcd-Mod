@@ -50,7 +50,7 @@ namespace LcdMod.Client.Apps.StarMap
 
         internal Popup Popup => _popup;
 
-        protected override void InvokeClick()
+        protected override void OnClick()
         {
             if (!IsEffectivelyEnabled)
                 return;
@@ -59,7 +59,7 @@ namespace LcdMod.Client.Apps.StarMap
             if (IsChecked == true)
                 IsChecked = false;
             else
-                base.InvokeClick();
+                base.OnClick();
         }
 
         protected override void OnPropertyChanged(IStyledProperty property)
@@ -80,7 +80,7 @@ namespace LcdMod.Client.Apps.StarMap
         void Refresh()
         {
             StarMapPlanetInfo info = Info;
-            Enabled = info != null && info.IsVisible;
+            IsEnabled = info != null && info.IsVisible;
             if (IsChecked != true || info == null || !info.IsVisible || Bounds.Width <= 0f || Bounds.Height <= 0f)
             {
                 CloseQuietly();

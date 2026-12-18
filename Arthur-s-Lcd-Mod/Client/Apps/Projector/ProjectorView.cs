@@ -2,6 +2,7 @@ using System;
 using Acrux.Controls;
 using Acrux.Core;
 using Acrux.Rendering;
+using Acrux.Extensions.SpaceEngineers;
 using Adk.Mvvm;
 using VRageMath;
 
@@ -43,9 +44,9 @@ namespace LcdMod.Client.Apps.Projector
                 _modeComboBox = new ComboBox(_model.Modes, item => _model.ModeLabel((ProjectorListMode)item),
                     item => { if (_model.SelectMode != null) _model.SelectMode((ProjectorListMode)item); })
                 {
-                    OpenDirection = ComboBoxOpenDirection.Up,
                     HorizontalAlignment = HorizontalAlignment.Stretch
                 };
+                SpaceEngineersComboBox.SetOpenDirection(_modeComboBox, ComboBoxOpenDirection.Up);
                 _modeComboBox.SelectedItem = _model.Mode;
             }
             ModeHost.Child = _modeComboBox;
@@ -60,7 +61,7 @@ namespace LcdMod.Client.Apps.Projector
         protected override Vector2 MeasureOverride(Vector2 availableSize)
         {
             if (_modeComboBox != null)
-                _modeComboBox.TextScale = .58f * FontScale;
+                SpaceEngineersComboBox.SetTextScale(_modeComboBox, .58f * FontScale);
             return base.MeasureOverride(availableSize);
         }
 

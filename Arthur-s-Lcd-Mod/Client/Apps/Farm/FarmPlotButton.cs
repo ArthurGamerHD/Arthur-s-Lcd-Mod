@@ -4,6 +4,7 @@ using Acrux.Core.Invalidation;
 using Acrux.Core.PropertySystem;
 using Acrux.Layout;
 using Acrux.Styling;
+using LcdMod.Client.Extensions;
 using LcdMod.Client.Apps.Markdown;
 using LcdMod.Client.Markdown;
 
@@ -30,26 +31,25 @@ namespace LcdMod.Client.Apps.Farm
 
         public FarmPlotButton()
         {
-            _title = new TextBlock { StyleClass = "farm-details-title", TextWrapping = TextWrapping.Wrap };
-            _icon = new Border { StyleClass = "farm-details-icon" };
+            _title = new TextBlock { TextWrapping = TextWrapping.Wrap }.WithClass("farm-details-title");
+            _icon = new Border().WithClass("farm-details-icon");
             _details = new MarkdownPresenter();
             _details.SetDynamicResource(MarkdownPresenter.FontSizeProperty, "fontScale");
             var header = new Grid();
-            header.SetColumnDefinitions(GridLength.Auto, new GridLength(1, GridUnitType.Star));
-            header.Set(_icon, 0, 0);
-            header.Set(_title, 1, 0);
-            var body = new StackPanel { StyleClass = "farm-details-body" };
+            header.ColumnDefinitions = new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star) };
+            header.AddChild(_icon.InCell(0, 0));
+            header.AddChild(_title.InCell(1, 0));
+            var body = new StackPanel().WithClass("farm-details-body");
             body.AddChild(header);
             body.AddChild(new ScrollViewer
             {
-                StyleClass = "farm-details-scroll",
                 Child = _details,
                 HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto
-            });
+            }.WithClass("farm-details-scroll"));
             Flyout = new Popup
             {
-                Child = new Border { StyleClass = "farm-details", Child = body },
+                Child = new Border { Child = body }.WithClass("farm-details"),
                 Placement = PlacementMode.Bottom,
                 IsLightDismissEnabled = true,
                 Opened = () => (DataContext as IFarmPlotDetailsSource)?.NotifyDetailsOpened()

@@ -4,6 +4,7 @@ using Acrux.Core.Input;
 using Acrux.Core.Invalidation;
 using Acrux.Layout;
 using Acrux.Rendering;
+using Acrux.Extensions.SpaceEngineers;
 using LcdMod.Client.Games;
 using VRageMath;
 
@@ -116,7 +117,7 @@ namespace LcdMod.Client.Apps.Games
             {
                 Button button = _buttons[i];
                 bool shown = i < _regions.Count;
-                button.Visible = shown;
+                button.IsVisible = shown;
                 if (!shown)
                     continue;
                 GameRegion region = _regions[i];
@@ -127,9 +128,10 @@ namespace LcdMod.Client.Apps.Games
 
         void AddRegionButton(int index)
         {
-            var button = new Button { StyleClass = "game-region" };
-            button.Clicked = () => Click(index, false);
-            button.SecondaryClicked = () => Click(index, true);
+            var button = new Button();
+            button.Classes.Add("game-region");
+            button.Click += (sender, e) => Click(index, false);
+            SpaceEngineersButton.SetSecondaryClicked(button, () => Click(index, true));
             _buttons.Add(button);
             AddChild(button);
             Invalidate(UiInvalidation.Measure);

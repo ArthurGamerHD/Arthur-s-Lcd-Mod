@@ -1,6 +1,7 @@
 using System;
 using Acrux.Controls;
 using Acrux.Core;
+using Acrux.Extensions.SpaceEngineers;
 using Adk.Mvvm;
 using VRageMath;
 
@@ -62,16 +63,14 @@ namespace LcdMod.Client.Apps.Generators
             if (_rangeComboBox == null)
             {
                 _rangeComboBox = new ComboBox(RangeTiers, item => EnergyDashboardApp.GetScaleLabel((int)item),
-                    item => viewModel.SetRangeTier((int)item))
-                {
-                    OpenDirection = ComboBoxOpenDirection.Up
-                };
+                    item => viewModel.SetRangeTier((int)item));
+                SpaceEngineersComboBox.SetOpenDirection(_rangeComboBox, ComboBoxOpenDirection.Up);
                 RangeHost.Child = _rangeComboBox;
             }
             _rangeComboBox.SelectedItem = viewModel.RangeTier;
             float fontSize = viewModel.FontScale * 0.72f;
             RangeLabel.FontSize = fontSize;
-            _rangeComboBox.TextScale = fontSize;
+            SpaceEngineersComboBox.SetTextScale(_rangeComboBox, fontSize);
             SizeRangeComboBox(fontSize);
         }
 

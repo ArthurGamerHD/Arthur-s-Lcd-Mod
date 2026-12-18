@@ -218,9 +218,8 @@ namespace LcdMod.Client.Debugging
                 var viewer = element as ScrollViewer;
                 if (viewer != null)
                 {
-                    float horizontal = (float)random.NextDouble() * viewer.MaxHorizontalOffset;
-                    float vertical = (float)random.NextDouble() * viewer.MaxVerticalOffset;
-                    viewer.ScrollTo(horizontal, vertical);
+                    Vector2 maximum = viewer.ScrollBarMaximum;
+                    viewer.Offset = new Vector2((float)random.NextDouble() * maximum.X, (float)random.NextDouble() * maximum.Y);
                     _scrolls++;
                 }
 

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Acrux.Animation;
+using Acrux.Extensions.SpaceEngineers;
 using LcdMod.Client.Apps.Abstract;
 using LcdMod.Client.Config;
 using LcdMod.Client.Gui.ControlsTemplates;
@@ -215,7 +216,7 @@ namespace LcdMod.Client.Ftue
             }
 
             var owner = surface.RetainedAppGuiHost == null ? null : surface.RetainedAppGuiHost.Root as Acrux.Controls.Window;
-            if (!visible || owner == null || !owner.IsOpen)
+            if (!visible || owner == null || !SpaceEngineersWindow.GetIsOpen(owner))
             {
                 state.Window.Hide();
                 return;

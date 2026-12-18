@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using Acrux.Core;
+using LcdMod.Client.Extensions;
 using LcdMod.Client.SurfaceScripts.Abstract;
 using Sandbox.ModAPI;
 using VRageMath;
@@ -63,7 +64,7 @@ namespace LcdMod.Client.Debugging
                 return;
 
             string prefix = new string(' ', Math.Min(depth, MaxDepth) * 2);
-            Color color = !element.Enabled
+            Color color = !element.IsEnabled
                 ? Disabled
                 : depth == 0
                     ? Root
@@ -89,13 +90,13 @@ namespace LcdMod.Client.Debugging
             text.Append(element.GetType().Name);
             if (!string.IsNullOrWhiteSpace(element.Name))
                 text.Append(" name=").Append(Clamp(element.Name, 32));
-            if (!string.IsNullOrWhiteSpace(element.StyleClass) && element.StyleClass != "default")
-                text.Append(" class=[").Append(Clamp(element.StyleClass, 48)).Append(']');
+            if (element.Classes.Count > 0)
+                text.Append(" class=[").Append(Clamp(element.ClassNames(), 48)).Append(']');
             if (element.DataContext != null)
                 text.Append(" data=").Append(Clamp(element.DataContext.GetType().Name, 32));
-            if (!element.Visible)
+            if (!element.IsVisible)
                 text.Append(" hidden");
-            if (!element.Enabled)
+            if (!element.IsEnabled)
                 text.Append(" disabled");
             if (element.IsPointerOver)
                 text.Append(" pointerover");

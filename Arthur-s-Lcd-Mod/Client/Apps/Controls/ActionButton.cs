@@ -3,6 +3,7 @@ using Acrux.Styling;
 using Acrux.Controls;
 using Acrux.Core.Invalidation;
 using Acrux.Core.PropertySystem;
+using Acrux.Extensions.SpaceEngineers;
 using LcdMod.Client.Extensions;
 using VRageMath;
 
@@ -109,12 +110,12 @@ namespace LcdMod.Client.Apps.Controls
 
         public ActionButton()
         {
-            SecondaryClicked = () =>
+            SpaceEngineersButton.SetSecondaryClicked(this, () =>
             {
                 ICommand command = SecondaryCommand;
                 if (command != null && command.CanExecute(null))
                     command.Execute(null);
-            };
+            });
         }
 
         protected override void UpdatePseudoClasses()

@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Text;
 using LcdMod.Common.Helpers;
 using Sandbox.ModAPI;
+using LcdMod.Client.Extensions;
 
 namespace LcdMod.Client.Debugging
 {
@@ -35,7 +36,7 @@ namespace LcdMod.Client.Debugging
         {
             var visual = control as Acrux.Core.VisualElement;
             string parent = visual?.Parent == null ? "-" : visual.Parent.GetType().Name;
-            string key = control.GetType().Name + (string.IsNullOrEmpty(control.StyleClass) ? "" : "." + control.StyleClass) +
+            string key = control.GetType().Name + (control.Classes.Count == 0 ? "" : "." + control.ClassNames()) +
                          " < " + parent + ": " + change;
             lock (Screens)
             {

@@ -1,5 +1,6 @@
 using Acrux.Controls;
 using Acrux.Core;
+using Acrux.Extensions.SpaceEngineers;
 using LcdMod.Client.Gui.ControlsTemplates.Interactive;
 using VRageMath;
 
@@ -41,7 +42,7 @@ namespace LcdMod.Client.Apps.ButtonPad
                 CompactKindHost.Child = null;
                 host.Child = _kind;
             }
-            _kind.TextScale = _model.FontSize;
+            SpaceEngineersComboBox.SetTextScale(_kind, _model.FontSize);
             return base.MeasureOverride(availableSize);
         }
     }

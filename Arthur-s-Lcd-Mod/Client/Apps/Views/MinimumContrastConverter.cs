@@ -54,7 +54,8 @@ namespace LcdMod.Client.Apps.Views
                 var border = current as Border;
                 if (border == null)
                     continue;
-                Color candidate = border.BackgroundColor;
+                BackgroundBrush brush = border.Background;
+                Color candidate = brush == null ? Color.Transparent : brush.FallbackColor;
                 if (candidate.A == 0)
                     continue;
                 background = candidate;

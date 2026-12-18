@@ -65,7 +65,7 @@ namespace LcdMod.Client.Apps.Controls
             for (int i = 0; i < children.Count; i++)
             {
                 VisualElement child = children[i];
-                if (!child.Visible)
+                if (!child.IsVisible)
                     continue;
                 int layoutRow = index / columns;
                 int row = FillFromBottom ? rows - layoutRow - 1 : layoutRow;
@@ -95,7 +95,7 @@ namespace LcdMod.Client.Apps.Controls
             int count = 0;
             IReadOnlyList<VisualElement> children = VisualChildren;
             for (int i = 0; i < children.Count; i++)
-                if (children[i].Visible)
+                if (children[i].IsVisible)
                     count++;
             return count;
         }

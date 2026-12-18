@@ -111,9 +111,9 @@ namespace LcdMod.Client.Apps.Inventory
         public bool AdvanceAutoScroll(long frame, float secondsPerRow)
         {
             _frame = frame;
-            if (_model == null || secondsPerRow <= 0f || frame <= _manualOverrideUntil || Scroller.MaxVerticalOffset <= 0f) return false;
+            if (_model == null || secondsPerRow <= 0f || frame <= _manualOverrideUntil || Scroller.ScrollBarMaximum.Y <= 0f) return false;
             long framesPerRow = Math.Max(1L, (long)Math.Round(secondsPerRow * 60f));
-            int lastRow = (int)Math.Floor(Scroller.MaxVerticalOffset / _cellHeight);
+            int lastRow = (int)Math.Floor(Scroller.ScrollBarMaximum.Y / _cellHeight);
             float next = (frame / framesPerRow % (lastRow + 1)) * _cellHeight;
             if (Math.Abs(Scroller.Offset.Y - next) < .001f) return false;
             _automaticScroll = true;

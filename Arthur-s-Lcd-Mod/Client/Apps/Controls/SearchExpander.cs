@@ -7,6 +7,7 @@ using Acrux.Core.Invalidation;
 using Acrux.Core.PropertySystem;
 using Acrux.Layout;
 using Acrux.Rendering;
+using Acrux.Interactivity;
 using VRageMath;
 
 namespace LcdMod.Client.Apps.Controls
@@ -95,15 +96,19 @@ namespace LcdMod.Client.Apps.Controls
             var button = children.Count > 0 ? children[0] as Button : null;
             if (!ReferenceEquals(button, _button))
             {
+                if (_button != null)
+                    _button.Click -= OnButtonClick;
                 _button = button;
                 if (_button != null)
-                    _button.Clicked = OpenAndFocus;
+                    _button.Click += OnButtonClick;
             }
             _box = children.Count > 1 ? children[1] as TextBox : null;
             if (_box != null && !IsOpen && !string.IsNullOrEmpty(_box.Text))
                 IsOpen = true;
             UpdateVisibility();
         }
+
+        void OnButtonClick(object sender, RoutedEventArgs e) => OpenAndFocus();
 
         void OpenAndFocus()
         {
@@ -115,9 +120,9 @@ namespace LcdMod.Client.Apps.Controls
         void UpdateVisibility()
         {
             if (_button != null)
-                _button.Visible = !IsOpen && Expansion < .5f;
+                _button.IsVisible = !IsOpen && Expansion < .5f;
             if (_box != null)
-                _box.Visible = IsOpen || Expansion > 0f;
+                _box.IsVisible = IsOpen || Expansion > 0f;
         }
 
         float SlotWidth(float width)

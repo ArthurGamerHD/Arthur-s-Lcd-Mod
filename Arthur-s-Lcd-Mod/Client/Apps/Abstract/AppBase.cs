@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using Acrux.Animation;
+using Acrux.Extensions.SpaceEngineers;
 using LcdMod.Client.Extensions;
 using LcdMod.Client.Gui;
 using LcdMod.Client.Gui.Styling;
@@ -262,13 +263,13 @@ namespace LcdMod.Client.Apps.Abstract
                 if (_isDirty)
                     return true;
 
-                if (_content != null && _content.Visible &&
+                if (_content != null && _content.IsVisible &&
                     _content.PendingInvalidation != Acrux.Core.Invalidation.UiInvalidation.None)
                     return true;
-                if (_footer != null && _footer.Visible &&
+                if (_footer != null && _footer.IsVisible &&
                     _footer.PendingInvalidation != Acrux.Core.Invalidation.UiInvalidation.None)
                     return true;
-                return _backgroundContent != null && _backgroundContent.Visible &&
+                return _backgroundContent != null && _backgroundContent.IsVisible &&
                        _backgroundContent.PendingInvalidation != Acrux.Core.Invalidation.UiInvalidation.None;
             }
         }
@@ -374,7 +375,7 @@ namespace LcdMod.Client.Apps.Abstract
                 : script == null || script.RetainedAppGuiHost == null
                     ? null
                     : script.RetainedAppGuiHost.Root as Acrux.Controls.Window;
-            if (root == null || !root.IsOpen)
+            if (root == null || !SpaceEngineersWindow.GetIsOpen(root))
             {
                 dialog.Dispose();
                 return false;

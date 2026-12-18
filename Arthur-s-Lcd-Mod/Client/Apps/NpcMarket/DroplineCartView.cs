@@ -1,4 +1,5 @@
 using Acrux.Controls;
+using Acrux.Extensions.SpaceEngineers;
 using VRageMath;
 
 namespace LcdMod.Client.Apps.NpcMarket
@@ -28,7 +29,7 @@ namespace LcdMod.Client.Apps.NpcMarket
         protected override Vector2 MeasureOverride(Vector2 availableSize)
         {
             if (_model != null)
-                Destination.TextScale = _model.FontSize;
+                SpaceEngineersComboBox.SetTextScale(Destination, _model.FontSize);
             return base.MeasureOverride(availableSize);
         }
     }

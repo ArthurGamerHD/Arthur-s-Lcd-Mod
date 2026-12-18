@@ -3,8 +3,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Acrux.Controls;
+using Acrux.Controls.Primitives;
 using Acrux.Layout;
 using Acrux.Styling;
+using Acrux.Extensions.SpaceEngineers;
 using LcdMod.Client.Apps.Abstract;
 using LcdMod.Client.Helpers;
 using LcdMod.Client.SurfaceScripts;
@@ -48,10 +50,10 @@ namespace LcdMod.Client.Apps
             {
                 Child = _lineItems,
                 Padding = new Vector4(INNER_PADDING),
-                VerticalScrollEnabled = true,
-                HorizontalScrollEnabled = false,
-                ScrollerWidthPixels = SCROLLBAR_WIDTH
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
             };
+            SpaceEngineersScrollViewer.SetScrollerWidthPixels(_scrollViewer, SCROLLBAR_WIDTH);
             SetContent(new SessionDebug.SessionDebugView
             {
                 DataContext = new SessionDebug.SessionDebugViewModel(this),
@@ -84,12 +86,15 @@ namespace LcdMod.Client.Apps
                 TextScale * Scale,
                 2f * Math.Max(0.5f, Scale * FontScale)) / Scale;
 
-            _scrollViewer.WheelStep = lineHeight;
+            _scrollViewer.SmallChange = new Vector2(_scrollViewer.SmallChange.X, lineHeight);
             for (int i = 0; i < _lineItems.ItemCount; i++)
             {
                 var text = _lineItems.GetContainerAt(i) as TextBlock;
                 if (text == null)
                     continue;
+                var line = text.DataContext as DebugLine;
+                text.Text = line == null ? string.Empty : line.Text;
+                text.Foreground = line == null ? Color.White : line.Color;
                 text.FontSize = TextScale;
                 text.MinHeight = lineHeight;
             }
@@ -99,24 +104,13 @@ namespace LcdMod.Client.Apps
 
         TextBlock CreateLineControl(DebugLine line)
         {
-            TextBlock text = null;
-            text = new TextBlock
+            var text = new TextBlock
             {
                 FontFamily = DEBUG_FONT,
                 FontSize = TextScale,
-                TextAlignment = Acrux.Core.HorizontalAlignment.Left,
-                VerticalTextAlignment = Acrux.Core.VerticalAlignment.Top
+                TextAlignment = Acrux.Core.HorizontalAlignment.Left
             };
-            text.TextProvider = delegate
-            {
-                DebugLine current = text.DataContext as DebugLine;
-                return current == null ? string.Empty : current.Text;
-            };
-            text.ColorProvider = delegate
-            {
-                DebugLine current = text.DataContext as DebugLine;
-                return current == null ? Color.White : current.Color;
-            };
+            SpaceEngineersTextBlock.SetVerticalTextAlignment(text, Acrux.Core.VerticalAlignment.Top);
             return text;
         }
 

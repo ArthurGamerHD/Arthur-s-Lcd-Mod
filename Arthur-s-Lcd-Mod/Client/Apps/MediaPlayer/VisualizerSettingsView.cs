@@ -1,5 +1,6 @@
 using Acrux.Controls;
 using Acrux.Core;
+using Acrux.Extensions.SpaceEngineers;
 
 namespace LcdMod.Client.Apps.MediaPlayer
 {
@@ -41,7 +42,7 @@ namespace LcdMod.Client.Apps.MediaPlayer
             Bind<VisualizerSettingRow, VisualizerColorMode>(row => row.ColorMode,
                 mode => _combo.SelectedItem = mode, nameof(VisualizerSettingRow.ColorMode));
             Bind<VisualizerSettingRow, float>(row => row.FontSize,
-                size => _combo.TextScale = size, nameof(VisualizerSettingRow.FontSize));
+                size => SpaceEngineersComboBox.SetTextScale(_combo, size), nameof(VisualizerSettingRow.FontSize));
         }
 
         internal ComboBox ComboBox => _combo;

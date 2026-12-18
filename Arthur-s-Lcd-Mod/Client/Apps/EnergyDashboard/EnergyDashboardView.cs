@@ -31,10 +31,10 @@ namespace LcdMod.Client.Apps.EnergyDashboard
         {
             var scroller = element as ScrollViewer;
             if (scroller != null)
-                return scroller.Visible && scroller.IsPointerOver;
+                return scroller.IsVisible && scroller.IsPointerOver;
             var children = element.VisualChildren;
             for (int i = 0; i < children.Count; i++)
-                if (children[i].Visible && IsPointerOverList(children[i]))
+                if (children[i].IsVisible && IsPointerOverList(children[i]))
                     return true;
             return false;
         }

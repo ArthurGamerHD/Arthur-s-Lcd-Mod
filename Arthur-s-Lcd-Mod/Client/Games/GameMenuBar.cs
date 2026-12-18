@@ -4,6 +4,7 @@ using Acrux.Controls;
 using Acrux.Core.Input;
 using Acrux.Core.Invalidation;
 using Acrux.Core.PropertySystem;
+using LcdMod.Client.Extensions;
 using VRageMath;
 
 namespace LcdMod.Client.Games
@@ -77,7 +78,7 @@ namespace LcdMod.Client.Games
 
         static MenuItem Create(GlobalMenuEntry entry)
         {
-            var item = new MenuItem { Header = entry.MenuItem, Icon = entry.Icon, StyleClass = "game-menu" };
+            var item = new MenuItem { Header = entry.MenuItem, Icon = entry.Icon }.WithClass("game-menu");
             if (entry.HasChildren)
             {
                 for (int i = 0; i < entry.Children.Count; i++)
