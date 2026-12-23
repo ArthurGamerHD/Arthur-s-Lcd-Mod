@@ -2037,4 +2037,16 @@ Ootame veidi ja seejärel taaskäivitame selle teie eest.</value>
   <data name="LcdMod_MultiFunction_CloseApp" xml:space="preserve">
     <value>Sulge rakendus</value>
   </data>
+  <data name="LcdMod_Gas_GroupBy" xml:space="preserve">
+    <value>Rühmita</value>
+  </data>
+  <data name="LcdMod_Gas_GroupBy_Block" xml:space="preserve">
+    <value>Plokk</value>
+  </data>
+  <data name="LcdMod_Gas_GroupBy_Subtype" xml:space="preserve">
+    <value>Alamtüüp</value>
+  </data>
+  <data name="LcdMod_Gas_GroupBy_Gas" xml:space="preserve">
+    <value>Gaas</value>
+  </data>
 </root>

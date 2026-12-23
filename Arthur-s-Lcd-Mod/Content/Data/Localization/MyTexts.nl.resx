@@ -2037,4 +2037,16 @@ We wachten even en starten het daarna voor je opnieuw op.</value>
   <data name="LcdMod_MultiFunction_CloseApp" xml:space="preserve">
     <value>Toepassing sluiten</value>
   </data>
+  <data name="LcdMod_Gas_GroupBy" xml:space="preserve">
+    <value>Groeperen op</value>
+  </data>
+  <data name="LcdMod_Gas_GroupBy_Block" xml:space="preserve">
+    <value>Blok</value>
+  </data>
+  <data name="LcdMod_Gas_GroupBy_Subtype" xml:space="preserve">
+    <value>Subtype</value>
+  </data>
+  <data name="LcdMod_Gas_GroupBy_Gas" xml:space="preserve">
+    <value>Gas</value>
+  </data>
 </root>

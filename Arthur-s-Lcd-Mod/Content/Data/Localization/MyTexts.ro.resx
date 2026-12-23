@@ -2037,4 +2037,16 @@ Vom aștepta puțin, apoi o vom reporni pentru tine.</value>
   <data name="LcdMod_MultiFunction_CloseApp" xml:space="preserve">
     <value>Închide aplicația</value>
   </data>
+  <data name="LcdMod_Gas_GroupBy" xml:space="preserve">
+    <value>Grupează după</value>
+  </data>
+  <data name="LcdMod_Gas_GroupBy_Block" xml:space="preserve">
+    <value>Bloc</value>
+  </data>
+  <data name="LcdMod_Gas_GroupBy_Subtype" xml:space="preserve">
+    <value>Subtip</value>
+  </data>
+  <data name="LcdMod_Gas_GroupBy_Gas" xml:space="preserve">
+    <value>Gaz</value>
+  </data>
 </root>

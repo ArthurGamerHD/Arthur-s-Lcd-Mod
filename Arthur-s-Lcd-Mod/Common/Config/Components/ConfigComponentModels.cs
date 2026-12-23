@@ -39,6 +39,7 @@ namespace LcdMod.Common.Config.Components
     [ProtoInclude(123, typeof(PlanetaryMapConfigComponent))]
     [ProtoInclude(124, typeof(ItemDisplayConfigComponent))]
     [ProtoInclude(125, typeof(MultiFunctionConfigComponent))]
+    [ProtoInclude(126, typeof(GasConfigComponent))]
     [XmlInclude(typeof(GeneralConfigComponent))]
     [XmlInclude(typeof(ColorConfigComponent))]
     [XmlInclude(typeof(InteractiveConfigComponent))]
@@ -64,6 +65,7 @@ namespace LcdMod.Common.Config.Components
     [XmlInclude(typeof(PlanetaryMapConfigComponent))]
     [XmlInclude(typeof(ItemDisplayConfigComponent))]
     [XmlInclude(typeof(MultiFunctionConfigComponent))]
+    [XmlInclude(typeof(GasConfigComponent))]
     public abstract class ConfigComponent
     {
         public abstract ConfigComponent Clone();
@@ -724,6 +726,17 @@ namespace LcdMod.Common.Config.Components
                 PowerHistoryTier = PowerHistoryTier,
                 GridLinkTypeInternal = GridLinkTypeInternal
             };
+        }
+    }
+
+    [ProtoContract]
+    public sealed class GasConfigComponent : ConfigComponent
+    {
+        [ProtoMember(1)] public int GroupByInternal { get; set; }
+
+        public override ConfigComponent Clone()
+        {
+            return new GasConfigComponent { GroupByInternal = GroupByInternal };
         }
     }
 

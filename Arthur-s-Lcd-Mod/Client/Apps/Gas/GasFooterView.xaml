@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl xmlns="https://github.com/ArthurGamerHD/AcruxUI"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:gas="using:LcdMod.Client.Apps.Gas"
+             x:Class="LcdMod.Client.Apps.Gas.GasFooterView"
+             x:DataType="LcdMod.Client.Apps.Gas.GasViewModel"
+             Design.DataContext="{x:Static gas:GasViewModelPreview.Default}">
+  <Grid ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" Margin="6 4">
+    <TextBlock x:Name="GroupByLabel" Text="{Binding GroupByLabel}"
+               FontFamily="{DynamicResource textFont}" Foreground="{DynamicResource fontColor}"
+               VerticalAlignment="Center" Margin="0 0 8 0" />
+    <ComboBox x:Name="GroupByComboBox" Grid.Column="1" ItemsSource="{Binding GroupByOptions}"
+              SelectedIndex="{Binding GroupByIndex, Mode=TwoWay}" />
+  </Grid>
+</UserControl>

@@ -2037,4 +2037,16 @@
   <data name="LcdMod_MultiFunction_CloseApp" xml:space="preserve">
     <value>关闭应用程序</value>
   </data>
+  <data name="LcdMod_Gas_GroupBy" xml:space="preserve">
+    <value>分组方式</value>
+  </data>
+  <data name="LcdMod_Gas_GroupBy_Block" xml:space="preserve">
+    <value>方块</value>
+  </data>
+  <data name="LcdMod_Gas_GroupBy_Subtype" xml:space="preserve">
+    <value>子类型</value>
+  </data>
+  <data name="LcdMod_Gas_GroupBy_Gas" xml:space="preserve">
+    <value>气体</value>
+  </data>
 </root>

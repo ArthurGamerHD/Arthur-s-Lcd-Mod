@@ -2038,4 +2038,16 @@
   <data name="LcdMod_MultiFunction_CloseApp" xml:space="preserve">
     <value>アプリケーションを閉じる</value>
   </data>
+  <data name="LcdMod_Gas_GroupBy" xml:space="preserve">
+    <value>グループ化</value>
+  </data>
+  <data name="LcdMod_Gas_GroupBy_Block" xml:space="preserve">
+    <value>ブロック</value>
+  </data>
+  <data name="LcdMod_Gas_GroupBy_Subtype" xml:space="preserve">
+    <value>サブタイプ</value>
+  </data>
+  <data name="LcdMod_Gas_GroupBy_Gas" xml:space="preserve">
+    <value>ガス</value>
+  </data>
 </root>

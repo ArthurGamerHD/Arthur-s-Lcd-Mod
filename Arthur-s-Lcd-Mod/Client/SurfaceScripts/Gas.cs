@@ -20,7 +20,8 @@ namespace LcdMod.Client.SurfaceScripts
 {
     [LcdSurface(typeof(GasApp))]
     [MyTextSurfaceScript(ID, TITLE)]
-    public partial class GasSurfaceScript : SurfaceScriptBase, IAutoScroll, IMultiDisplayMode, IUsesTerminalControl<ComboboxLinkType>
+    public partial class GasSurfaceScript : InteractiveSurfaceScript, IAutoScroll, IMultiDisplayMode,
+        IUsesTerminalControl<ComboboxLinkType>, IUsesTerminalControl<ComboboxGasGroupBy>
     {
         public const string ID = "GasGraph";
         public const string TITLE = MOD_PREFIX + "GasFilled";
@@ -47,6 +48,8 @@ namespace LcdMod.Client.SurfaceScripts
 
         public override void SafeRun()
         {
+            base.SafeRun();
+
             if (_app == null)
                 _app = new GasApp(this);
 

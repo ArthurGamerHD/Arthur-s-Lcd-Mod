@@ -2038,4 +2038,16 @@ Nous allons patienter un moment, puis la redémarrer pour vous.</value>
   <data name="LcdMod_MultiFunction_CloseApp" xml:space="preserve">
     <value>Fermer l'application</value>
   </data>
+  <data name="LcdMod_Gas_GroupBy" xml:space="preserve">
+    <value>Grouper par</value>
+  </data>
+  <data name="LcdMod_Gas_GroupBy_Block" xml:space="preserve">
+    <value>Bloc</value>
+  </data>
+  <data name="LcdMod_Gas_GroupBy_Subtype" xml:space="preserve">
+    <value>Sous-type</value>
+  </data>
+  <data name="LcdMod_Gas_GroupBy_Gas" xml:space="preserve">
+    <value>Gaz</value>
+  </data>
 </root>

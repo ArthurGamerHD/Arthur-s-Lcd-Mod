@@ -2037,4 +2037,16 @@ Chvíľu počkáme a potom ju za vás reštartujeme.</value>
   <data name="LcdMod_MultiFunction_CloseApp" xml:space="preserve">
     <value>Zavrieť aplikáciu</value>
   </data>
+  <data name="LcdMod_Gas_GroupBy" xml:space="preserve">
+    <value>Zoskupiť podľa</value>
+  </data>
+  <data name="LcdMod_Gas_GroupBy_Block" xml:space="preserve">
+    <value>Blok</value>
+  </data>
+  <data name="LcdMod_Gas_GroupBy_Subtype" xml:space="preserve">
+    <value>Podtyp</value>
+  </data>
+  <data name="LcdMod_Gas_GroupBy_Gas" xml:space="preserve">
+    <value>Plyn</value>
+  </data>
 </root>

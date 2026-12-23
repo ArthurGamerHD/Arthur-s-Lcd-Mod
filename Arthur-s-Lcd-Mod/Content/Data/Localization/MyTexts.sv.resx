@@ -2037,4 +2037,16 @@ Vi väntar en stund och startar sedan om den åt dig.</value>
   <data name="LcdMod_MultiFunction_CloseApp" xml:space="preserve">
     <value>Stäng program</value>
   </data>
+  <data name="LcdMod_Gas_GroupBy" xml:space="preserve">
+    <value>Gruppera efter</value>
+  </data>
+  <data name="LcdMod_Gas_GroupBy_Block" xml:space="preserve">
+    <value>Block</value>
+  </data>
+  <data name="LcdMod_Gas_GroupBy_Subtype" xml:space="preserve">
+    <value>Undertyp</value>
+  </data>
+  <data name="LcdMod_Gas_GroupBy_Gas" xml:space="preserve">
+    <value>Gas</value>
+  </data>
 </root>

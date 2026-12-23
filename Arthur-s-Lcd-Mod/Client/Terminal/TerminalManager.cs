@@ -122,6 +122,7 @@ namespace LcdMod.Client.Terminal
             AddRegistration(registrations, 3350, new ComboboxPlanetTextureQuality());
             AddRegistration(registrations, 3400, new ComboboxReferenceMode());
             AddRegistration(registrations, 3500, new ComboboxGraphWindow());
+            AddRegistration(registrations, 3550, new ComboboxGasGroupBy());
             AddRegistration(registrations, 3600, new ListboxReferenceBlockSelection());
             AddRegistration(registrations, 3700, new SwitchToggleLines());
 

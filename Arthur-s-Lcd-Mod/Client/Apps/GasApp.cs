@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using LcdMod.Client.Apps.Abstract;
 using LcdMod.Client.Apps.Gas;
+using LcdMod.Client.Config;
 using LcdMod.Client.Extensions;
 using LcdMod.Client.GridData;
 using LcdMod.Client.Gui.ControlsTemplates;
@@ -26,12 +27,15 @@ namespace LcdMod.Client.Apps
     [LcdApp(3)]
     [MultiFunction(SurfaceScripts.GasSurfaceScript.TITLE, "IconHydrogen")]
     [ConfigComponent(Constants.BLOCKS, typeof(BlockSelectionConfigComponent), PropertyName = "BlockSelectionComponent")]
+    [ConfigComponent(Constants.APP, typeof(GasConfigComponent), PropertyName = "GasComponent")]
     public sealed partial class GasApp : App, IGasHost
     {
 
         readonly Dictionary<string, string> _gasDisplayNameCache =
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         readonly List<GasEntry> _entries = new List<GasEntry>();
+        readonly Dictionary<string, GasGroup> _groups = new Dictionary<string, GasGroup>();
+        readonly Dictionary<string, long> _groupIds = new Dictionary<string, long>();
         readonly GasViewModel _viewModel;
         readonly LinkedTypedBlockSourceSet<IMyGasTank> _tanks =
             new LinkedTypedBlockSourceSet<IMyGasTank>(delegate(TypedBlockCollection blocks)
@@ -45,7 +49,19 @@ namespace LcdMod.Client.Apps
         internal override float WindowRenderScaling => CardScale;
         internal string NativeEntryClasses => (NativeGridMode ? "card" : "row") + (GeneralComponent.DrawLines ? " lines" : string.Empty);
 
+        internal GasGroupBy GroupBy
+        {
+            get
+            {
+                int value = GasComponent.GroupByInternal;
+                return value >= (int)GasGroupBy.Block && value <= (int)GasGroupBy.Gas ? (GasGroupBy)value : GasGroupBy.Block;
+            }
+        }
+
         IReadOnlyList<GasEntry> IGasHost.Entries => Entries;
+        float IGasHost.SurfaceFontSize => SurfaceFontSize;
+        GasGroupBy IGasHost.GroupBy => GroupBy;
+        void IGasHost.SetGroupBy(GasGroupBy groupBy) { SetGroupBy(groupBy); }
         bool IGasHost.NativeGridMode => NativeGridMode;
         string IGasHost.NativeEntryClasses => NativeEntryClasses;
         Color IGasHost.NativeFill(float percentage) => NativeFill(percentage);
@@ -65,6 +81,18 @@ namespace LcdMod.Client.Apps
         {
             _viewModel = new GasViewModel(this);
             SetContent(new GasView { DataContext = _viewModel });
+            SetFooter(new GasFooterView { DataContext = _viewModel });
+        }
+
+        internal void SetGroupBy(GasGroupBy groupBy)
+        {
+            if (groupBy == GroupBy)
+                return;
+
+            GasComponent.GroupByInternal = (int)groupBy;
+            if (Host.Block != null && Host.ProviderConfig != null)
+                ConfigManager.Sync(Host.Block, Host.ProviderConfig);
+            Update();
         }
 
         public override void Update()
@@ -114,6 +142,8 @@ namespace LcdMod.Client.Apps
             if (gridLogic == null)
                 return;
 
+            GasGroupBy groupBy = GroupBy;
+            _groups.Clear();
             _tanks.Bind(gridLogic, (GridLinkTypeEnum)BlockSelectionComponent.GridLinkTypeInternal);
             var sources = _tanks.Sources;
             for (var sourceIndex = 0; sourceIndex < sources.Count; sourceIndex++)
@@ -135,9 +165,11 @@ namespace LcdMod.Client.Apps
                     }
 
                     float ratio;
+                    float capacity;
                     try
                     {
                         ratio = (float)tank.FilledRatio;
+                        capacity = tank.Capacity;
                     }
                     catch (Exception e)
                     {
@@ -155,21 +187,83 @@ namespace LcdMod.Client.Apps
 
                     var gasSubtype = GetStoredGasSubtype(terminal, logType);
                     var gasName = GetGasDisplayNameCached(gasSubtype, logType);
-                    var displayName = string.IsNullOrEmpty(gasName) ? tankName : gasName + " - " + tankName;
                     var cubeBlock = terminal as MyCubeBlock;
                     var icon = cubeBlock == null || cubeBlock.BlockDefinition == null
                         ? "MissingIcon"
                         : TextureHelper.GetOrAddTextureForBlock(cubeBlock.BlockDefinition);
 
-                    entries.Add(new GasEntry
+                    if (groupBy == GasGroupBy.Block)
                     {
-                        EntryId = terminal.EntityId,
-                        Icon = icon,
-                        Name = displayName,
-                        Percentage = ratio
-                    });
+                        entries.Add(new GasEntry
+                        {
+                            EntryId = terminal.EntityId,
+                            Icon = icon,
+                            Name = string.IsNullOrEmpty(gasName) ? tankName : gasName + " - " + tankName,
+                            Percentage = ratio
+                        });
+                        continue;
+                    }
+
+                    string key;
+                    string groupName;
+                    if (groupBy == GasGroupBy.Subtype)
+                    {
+                        key = "s:" + terminal.BlockDefinition;
+                        groupName = cubeBlock != null && cubeBlock.BlockDefinition != null
+                            ? cubeBlock.BlockDefinition.DisplayNameText
+                            : null;
+                        if (string.IsNullOrEmpty(groupName))
+                            groupName = terminal.BlockDefinition.SubtypeName;
+                    }
+                    else
+                    {
+                        key = "g:" + gasSubtype;
+                        groupName = string.IsNullOrEmpty(gasName) ? LocHelper.GetLoc("LcdMod_Gas_GroupBy_Gas") : gasName;
+                    }
+
+                    GasGroup group;
+                    if (!_groups.TryGetValue(key, out group))
+                    {
+                        long id;
+                        if (!_groupIds.TryGetValue(key, out id))
+                            _groupIds[key] = id = -(_groupIds.Count + 1);
+                        _groups[key] = group = new GasGroup { Id = id, Name = groupName, Icon = icon };
+                    }
+
+                    group.Count++;
+                    group.RatioSum += ratio;
+                    if (capacity > 0f)
+                    {
+                        group.Capacity += capacity;
+                        group.Stored += ratio * (double)capacity;
+                    }
                 }
             }
+
+            foreach (var group in _groups.Values)
+            {
+                float percentage = group.Capacity > 0d
+                    ? (float)(group.Stored / group.Capacity)
+                    : (float)(group.RatioSum / group.Count);
+                entries.Add(new GasEntry
+                {
+                    EntryId = group.Id,
+                    Icon = group.Icon,
+                    Name = group.Count > 1 ? group.Name + " (" + group.Count + ")" : group.Name,
+                    Percentage = percentage
+                });
+            }
+        }
+
+        sealed class GasGroup
+        {
+            public long Id;
+            public string Name;
+            public string Icon;
+            public int Count;
+            public double RatioSum;
+            public double Capacity;
+            public double Stored;
         }
 
         static string GetStoredGasSubtype(IMyTerminalBlock tank, Type logType)

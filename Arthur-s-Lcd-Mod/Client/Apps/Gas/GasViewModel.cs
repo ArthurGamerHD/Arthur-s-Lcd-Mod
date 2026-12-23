@@ -13,6 +13,16 @@ namespace LcdMod.Client.Apps.Gas
         bool NativeGridMode { get; }
         string NativeEntryClasses { get; }
         Color NativeFill(float percentage);
+        float SurfaceFontSize { get; }
+        GasGroupBy GroupBy { get; }
+        void SetGroupBy(GasGroupBy groupBy);
+    }
+
+    internal enum GasGroupBy
+    {
+        Block,
+        Subtype,
+        Gas
     }
 
     [PreviewWith("Columns", 2)]
@@ -22,6 +32,14 @@ namespace LcdMod.Client.Apps.Gas
         readonly IGasHost _app;
         readonly List<GasDisplayEntry> _entries = new List<GasDisplayEntry>();
         readonly Dictionary<long, GasDisplayEntry> _byId = new Dictionary<long, GasDisplayEntry>();
+        readonly string[] _groupByOptions =
+        {
+            LocHelper.GetLoc("LcdMod_Gas_GroupBy_Block"),
+            LocHelper.GetLoc("LcdMod_Gas_GroupBy_Subtype"),
+            LocHelper.GetLoc("LcdMod_Gas_GroupBy_Gas")
+        };
+        int _groupByIndex;
+        float _fontScale = 1f;
 
         public GasViewModel(IGasHost app)
         {
@@ -30,12 +48,33 @@ namespace LcdMod.Client.Apps.Gas
 
         [PreviewWith(4)]
         public IReadOnlyList<GasDisplayEntry> Entries => _entries;
+        [PreviewWith("Group by:")]
+        public string GroupByLabel => LocHelper.GetLoc("LcdMod_Gas_GroupBy") + ":";
+        public IReadOnlyList<string> GroupByOptions => _groupByOptions;
+        [PreviewWith(1f)]
+        public float FontScale => _fontScale;
+
+        [PreviewWith(0)]
+        public int GroupByIndex
+        {
+            get { return _groupByIndex; }
+            set
+            {
+                if (value < 0 || value >= _groupByOptions.Length || value == _groupByIndex)
+                    return;
+                _app.SetGroupBy((GasGroupBy)value);
+                RaiseAndSetIfChanged(ref _groupByIndex, (int)_app.GroupBy, nameof(GroupByIndex));
+            }
+        }
+
         protected override float MinimumColumnWidth => _app.NativeGridMode ? 220f : 0f;
         protected override float RowHeight => _app.NativeGridMode ? 72f : 36f;
         protected override int CardCount => _entries.Count;
 
         public void Refresh()
         {
+            RaiseAndSetIfChanged(ref _groupByIndex, (int)_app.GroupBy, nameof(GroupByIndex));
+            RaiseAndSetIfChanged(ref _fontScale, _app.SurfaceFontSize, nameof(FontScale));
             _entries.Clear();
             IReadOnlyList<GasEntry> source = _app.Entries;
             for (int i = 0; i < source.Count; i++)
