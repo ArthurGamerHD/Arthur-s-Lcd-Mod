@@ -1,5 +1,6 @@
 using System;
 using Acrux.Core;
+using Acrux.Core.Input;
 using Acrux.Core.Invalidation;
 using Acrux.Core.PropertySystem;
 using Acrux.Rendering;
@@ -63,15 +64,21 @@ namespace LcdMod.Client.Apps.Maps
                 new Vector2(side)), ghost, true);
         }
 
-        internal override void PointerPressed(Vector2 point)
+        protected override void OnPointerPressed(PointerPressedEventArgs e)
         {
+            if (e.Source != this || e.Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed)
+                return;
+            Vector2 point = e.GetPosition(this) + Bounds.Position;
             _pressPoint = point;
             _pointer = point;
             _dragging = false;
         }
 
-        internal override void PointerMoved(Vector2 point, Vector2 delta)
+        protected override void OnPointerMoved(PointerEventArgs e)
         {
+            if (e.Source != this || !e.Properties.IsLeftButtonPressed)
+                return;
+            Vector2 point = e.GetPosition(this) + Bounds.Position;
             if (!IsPressed || !IsAvailable)
                 return;
             _pointer = point;
@@ -81,8 +88,11 @@ namespace LcdMod.Client.Apps.Maps
                 Invalidate(UiInvalidation.Render);
         }
 
-        internal override void PointerReleased(Vector2 point, bool clicked)
+        protected override void OnPointerReleased(PointerReleasedEventArgs e)
         {
+            if (e.Source != this || e.InitialPressMouseButton != MouseButton.Left)
+                return;
+            Vector2 point = e.GetPosition(this) + Bounds.Position;
             bool dragged = _dragging;
             _dragging = false;
             Invalidate(UiInvalidation.Render);

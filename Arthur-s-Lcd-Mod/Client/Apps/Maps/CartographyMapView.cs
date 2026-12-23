@@ -49,6 +49,8 @@ namespace LcdMod.Client.Apps.Maps
         // The newest version a request is painting, so a second frame in flight never repeats it.
         int _requestedVersion = -1;
         Vector2 _pressPoint;
+        Vector2 _lastPoint;
+        bool _pointerDown;
         bool _dragging;
         Vector2 _middlePressPoint;
         bool _middleDragging;
@@ -337,9 +339,14 @@ namespace LcdMod.Client.Apps.Maps
             return null;
         }
 
-        internal override void PointerPressed(Vector2 point)
+        protected override void OnPointerPressed(PointerPressedEventArgs e)
         {
+            if (e.Source != this || e.Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed)
+                return;
+            Vector2 point = e.GetPosition(this) + Bounds.Position;
             _pressPoint = point;
+            _lastPoint = point;
+            _pointerDown = true;
             _dragging = false;
             var drag = Surface as IMapSurfaceDrag;
             if (drag != null)
@@ -353,8 +360,12 @@ namespace LcdMod.Client.Apps.Maps
                 : base.GetPointerCursor(point);
         }
 
-        internal override void PointerCaptureLost()
+        protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
         {
+            // Also raised after every release: only a press that ended without one (the map left the tree).
+            if (!_pointerDown && !_middleDragging)
+                return;
+            _pointerDown = false;
             _dragging = false;
             _middleDragging = false;
             var drag = Surface as IMapSurfaceDrag;
@@ -362,8 +373,13 @@ namespace LcdMod.Client.Apps.Maps
                 drag.CancelDrag();
         }
 
-        internal override void PointerMoved(Vector2 point, Vector2 delta)
+        protected override void OnPointerMoved(PointerEventArgs e)
         {
+            if (e.Source != this || !e.Properties.IsLeftButtonPressed)
+                return;
+            Vector2 point = e.GetPosition(this) + Bounds.Position;
+            Vector2 delta = point - _lastPoint;
+            _lastPoint = point;
             IMapSurface surface = Surface;
             if (surface == null || !IsPressed)
                 return;
@@ -379,8 +395,13 @@ namespace LcdMod.Client.Apps.Maps
             }
         }
 
-        internal override void PointerReleased(Vector2 point, bool clicked)
+        protected override void OnPointerReleased(PointerReleasedEventArgs e)
         {
+            if (e.Source != this || e.InitialPressMouseButton != MouseButton.Left)
+                return;
+            Vector2 point = e.GetPosition(this) + Bounds.Position;
+            bool clicked = IsPointerOver;
+            _pointerDown = false;
             IMapSurface surface = Surface;
             bool dragged = _dragging;
             _dragging = false;

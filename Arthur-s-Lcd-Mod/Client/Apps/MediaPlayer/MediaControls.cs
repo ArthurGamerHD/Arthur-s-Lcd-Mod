@@ -1,6 +1,7 @@
 using System;
 using Acrux.Animation;
 using Acrux.Core;
+using Acrux.Core.Input;
 using Acrux.Core.Invalidation;
 using Acrux.Core.PropertySystem;
 using Acrux.Rendering;
@@ -353,8 +354,11 @@ namespace LcdMod.Client.Apps.MediaPlayer
             return CanSeek;
         }
 
-        internal override void PointerPressed(Vector2 point)
+        protected override void OnPointerPressed(PointerPressedEventArgs e)
         {
+            if (e.Source != this || e.Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed)
+                return;
+            Vector2 point = e.GetPosition(this) + Bounds.Position;
             if (!CanSeek)
                 return;
             _dragging = true;
@@ -362,16 +366,22 @@ namespace LcdMod.Client.Apps.MediaPlayer
             Invalidate(UiInvalidation.Render);
         }
 
-        internal override void PointerMoved(Vector2 point, Vector2 delta)
+        protected override void OnPointerMoved(PointerEventArgs e)
         {
+            if (e.Source != this || !e.Properties.IsLeftButtonPressed)
+                return;
+            Vector2 point = e.GetPosition(this) + Bounds.Position;
             if (!_dragging)
                 return;
             _dragSeconds = SecondsAt(point);
             Invalidate(UiInvalidation.Render);
         }
 
-        internal override void PointerReleased(Vector2 point, bool clicked)
+        protected override void OnPointerReleased(PointerReleasedEventArgs e)
         {
+            if (e.Source != this || e.InitialPressMouseButton != MouseButton.Left)
+                return;
+            Vector2 point = e.GetPosition(this) + Bounds.Position;
             if (!_dragging)
                 return;
             _dragging = false;
@@ -503,20 +513,29 @@ namespace LcdMod.Client.Apps.MediaPlayer
             return true;
         }
 
-        internal override void PointerPressed(Vector2 point)
+        protected override void OnPointerPressed(PointerPressedEventArgs e)
         {
+            if (e.Source != this || e.Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed)
+                return;
+            Vector2 point = e.GetPosition(this) + Bounds.Position;
             _dragging = true;
             Commit(point);
         }
 
-        internal override void PointerMoved(Vector2 point, Vector2 delta)
+        protected override void OnPointerMoved(PointerEventArgs e)
         {
+            if (e.Source != this || !e.Properties.IsLeftButtonPressed)
+                return;
+            Vector2 point = e.GetPosition(this) + Bounds.Position;
             if (_dragging)
                 Commit(point);
         }
 
-        internal override void PointerReleased(Vector2 point, bool clicked)
+        protected override void OnPointerReleased(PointerReleasedEventArgs e)
         {
+            if (e.Source != this || e.InitialPressMouseButton != MouseButton.Left)
+                return;
+            Vector2 point = e.GetPosition(this) + Bounds.Position;
             if (_dragging)
                 Commit(point);
             _dragging = false;
@@ -755,25 +774,38 @@ namespace LcdMod.Client.Apps.MediaPlayer
             PseudoClasses.Set(":selected", IsCurrent);
         }
 
-        internal override void PointerPressed(Vector2 point)
+        protected override void OnPointerPressed(PointerPressedEventArgs e)
         {
+            if (e.Source != this || e.Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed)
+                return;
+            Vector2 point = e.GetPosition(this) + Bounds.Position;
             _dragging = point.X >= Bounds.Right - HandleWidth - 12f;
             _pressY = point.Y;
             if (!_dragging)
-                base.PointerPressed(point);
+                base.OnPointerPressed(e);
         }
 
-        internal override void PointerReleased(Vector2 point, bool clicked)
+        protected override void OnPointerReleased(PointerReleasedEventArgs e)
         {
+            if (e.Source != this || e.InitialPressMouseButton != MouseButton.Left)
+                return;
+            Vector2 point = e.GetPosition(this) + Bounds.Position;
             if (!_dragging)
             {
-                base.PointerReleased(point, clicked);
+                base.OnPointerReleased(e);
                 return;
             }
             _dragging = false;
             var row = DataContext as MediaPlaylistRowModel;
             if (row != null && Bounds.Height > 0f)
                 row.Move((int)Math.Round((point.Y - _pressY) / Bounds.Height));
+        }
+
+        // Button clicks on release, before OnPointerReleased: no click for a drag by the handle.
+        protected override void OnClick()
+        {
+            if (!_dragging)
+                base.OnClick();
         }
     }
 }

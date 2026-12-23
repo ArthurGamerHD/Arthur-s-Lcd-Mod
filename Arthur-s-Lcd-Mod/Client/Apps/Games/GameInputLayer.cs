@@ -22,6 +22,7 @@ namespace LcdMod.Client.Apps.Games
         readonly List<Button> _buttons = new List<Button>();
         IReadOnlyList<GameRegion> _regions = NoRegions;
         bool _wasPointerOver;
+        bool _pointerDown;
 
         IGameInput Input => (DataContext as IGameInputSource)?.GameInput;
 
@@ -47,15 +48,22 @@ namespace LcdMod.Client.Apps.Games
                 input.PointerMoved(point);
         }
 
-        internal override void PointerPressed(Vector2 point)
+        protected override void OnPointerPressed(PointerPressedEventArgs e)
         {
+            if (e.Source != this || e.Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed)
+                return;
+            Vector2 point = e.GetPosition(this) + Bounds.Position;
+            _pointerDown = true;
             var drag = Input as IGameDragInput;
             if (drag != null)
                 drag.PointerPressed(point);
         }
 
-        internal override void PointerMoved(Vector2 point, Vector2 delta)
+        protected override void OnPointerMoved(PointerEventArgs e)
         {
+            if (e.Source != this || !e.Properties.IsLeftButtonPressed)
+                return;
+            Vector2 point = e.GetPosition(this) + Bounds.Position;
             IGameInput input = Input;
             if (input == null)
                 return;
@@ -65,8 +73,13 @@ namespace LcdMod.Client.Apps.Games
                 drag.PointerDragged(point);
         }
 
-        internal override void PointerReleased(Vector2 point, bool clicked)
+        protected override void OnPointerReleased(PointerReleasedEventArgs e)
         {
+            if (e.Source != this || e.InitialPressMouseButton != MouseButton.Left)
+                return;
+            Vector2 point = e.GetPosition(this) + Bounds.Position;
+            bool clicked = IsPointerOver;
+            _pointerDown = false;
             IGameInput input = Input;
             var drag = input as IGameDragInput;
             if (drag != null && drag.PointerDragReleased(point))
@@ -75,8 +88,12 @@ namespace LcdMod.Client.Apps.Games
                 input.PointerClicked(GamePointerButton.Primary, point);
         }
 
-        internal override void PointerCaptureLost()
+        protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
         {
+            // Also raised after every release: only a press that ended without one (the layer left the tree).
+            if (!_pointerDown)
+                return;
+            _pointerDown = false;
             var drag = Input as IGameDragInput;
             if (drag != null)
                 drag.PointerDragCancelled();

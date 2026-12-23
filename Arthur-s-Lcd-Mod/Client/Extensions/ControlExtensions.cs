@@ -22,7 +22,7 @@ namespace LcdMod.Client.Extensions
 
         public static string ClassNames(this Control control)
         {
-            Classes classes = control.Classes;
+            var classes = control.Classes;
             if (classes.Count == 0)
                 return string.Empty;
             var names = new string[classes.Count];

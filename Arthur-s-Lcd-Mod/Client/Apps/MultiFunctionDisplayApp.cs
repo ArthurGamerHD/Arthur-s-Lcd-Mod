@@ -417,7 +417,7 @@ namespace LcdMod.Client.Apps
         // LAYOUT_SETTLE_FRAMES or the pointer is released: rebuilding it on every move would stall the game.
         void UpdateViewBox(HostedApp app)
         {
-            var content = app.Window == null ? null : app.Window.Content;
+            var content = app.Window == null ? null : app.Window.Content as Acrux.Core.VisualElement;
             if (content == null || content.Bounds.Width <= 0f || content.Bounds.Height <= 0f)
                 return;
             long frame = MyAPIGateway.Session.GameplayFrameCounter;
