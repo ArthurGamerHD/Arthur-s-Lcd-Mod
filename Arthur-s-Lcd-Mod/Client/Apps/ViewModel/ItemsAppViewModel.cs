@@ -48,6 +48,7 @@ namespace LcdMod.Client.Apps.ViewModel
         bool _hasSelection;
         bool _isDisposed;
         bool _blockSourceRebuildScheduled;
+        bool _gridSourceRebuildScheduled;
         long _nextInventoryReconciliationFrame;
 
         public ItemsAppViewModel(
@@ -225,7 +226,37 @@ namespace LcdMod.Client.Apps.ViewModel
         {
             GridLinkTypeEnum linkType;
             if (!HasBlockWhitelist() && args != null && TryGetLinkType(out linkType) && args.LinkType == linkType)
+                ScheduleGridSourceRebuild();
+        }
+
+        // The game raises group events before the moving grid has switched groups. Rebuilding inside the event reads
+        // the old group and makes WatchLinkType subscribe to it again, so the new group's events are never seen.
+        void ScheduleGridSourceRebuild()
+        {
+            if (_isDisposed || HasBlockWhitelist() || _gridSourceRebuildScheduled)
+                return;
+
+            _gridSourceRebuildScheduled = true;
+            LcdModClientComponent.RunNextFrame.Add(RunScheduledGridSourceRebuild);
+        }
+
+        void RunScheduledGridSourceRebuild()
+        {
+            _gridSourceRebuildScheduled = false;
+            if (_isDisposed || HasBlockWhitelist())
+                return;
+
+            try
+            {
                 RebuildGridSources();
+            }
+            catch (Exception e)
+            {
+                LogHelper.LogOnce(
+                    "ItemsAppViewModel.RebuildGridSources." + e.GetType().FullName,
+                    "Items grid source rebuild failed and will be retried: " + e);
+                ScheduleGridSourceRebuild();
+            }
         }
 
         void OnSubtypesChanged(object sender, NotifyCollectionChangedEventArgs args)
