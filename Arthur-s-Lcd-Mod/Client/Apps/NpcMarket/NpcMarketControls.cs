@@ -34,14 +34,6 @@ namespace LcdMod.Client.Apps.NpcMarket
             StyledProperty.Register<NpcMarketSortHeader, bool>(nameof(IsLeftAligned), false, UiInvalidation.Measure);
         public bool IsLeftAligned { get { return GetValue(IsLeftAlignedProperty); } set { SetValue(IsLeftAlignedProperty, value); } }
 
-        public static readonly StyledProperty<string> FontFamilyProperty =
-            StyledProperty.Register<NpcMarketSortHeader, string>(nameof(FontFamily), "White", UiInvalidation.Measure);
-        public string FontFamily { get { return GetValue(FontFamilyProperty); } set { SetValue(FontFamilyProperty, value); } }
-
-        public static readonly StyledProperty<float> FontSizeProperty =
-            StyledProperty.Register<NpcMarketSortHeader, float>(nameof(FontSize), 1f, UiInvalidation.Measure);
-        public float FontSize { get { return GetValue(FontSizeProperty); } set { SetValue(FontSizeProperty, value); } }
-
         MarketSortHeaderModel _observed;
 
         protected override void OnPropertyChanged(IStyledProperty property)
@@ -119,14 +111,6 @@ namespace LcdMod.Client.Apps.NpcMarket
         public static readonly StyledProperty<bool> IsPlaceholderProperty =
             StyledProperty.Register<NpcMarketTrend, bool>(nameof(IsPlaceholder), false, UiInvalidation.Measure);
         public bool IsPlaceholder { get { return GetValue(IsPlaceholderProperty); } set { SetValue(IsPlaceholderProperty, value); } }
-
-        public static readonly StyledProperty<string> FontFamilyProperty =
-            StyledProperty.Register<NpcMarketTrend, string>(nameof(FontFamily), "White", UiInvalidation.Measure);
-        public string FontFamily { get { return GetValue(FontFamilyProperty); } set { SetValue(FontFamilyProperty, value); } }
-
-        public static readonly StyledProperty<float> FontSizeProperty =
-            StyledProperty.Register<NpcMarketTrend, float>(nameof(FontSize), 1f, UiInvalidation.Measure);
-        public float FontSize { get { return GetValue(FontSizeProperty); } set { SetValue(FontSizeProperty, value); } }
 
         MarketTrendModel _observed;
 

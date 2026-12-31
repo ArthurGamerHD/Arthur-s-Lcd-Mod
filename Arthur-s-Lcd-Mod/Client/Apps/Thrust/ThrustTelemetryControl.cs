@@ -17,38 +17,6 @@ namespace LcdMod.Client.Apps.Thrust
             set { SetValue(ValueProperty, value); }
         }
 
-        public static readonly StyledProperty<string> FontFamilyProperty =
-            StyledProperty.Register<ThrustTelemetryControl, string>(nameof(FontFamily), "White", UiInvalidation.Measure);
-        public string FontFamily
-        {
-            get { return GetValue(FontFamilyProperty); }
-            set { SetValue(FontFamilyProperty, value); }
-        }
-
-        public static readonly StyledProperty<Color> ForegroundProperty =
-            StyledProperty.Register<ThrustTelemetryControl, Color>(nameof(Foreground), Color.White, UiInvalidation.Render);
-        public Color Foreground
-        {
-            get { return GetValue(ForegroundProperty); }
-            set { SetValue(ForegroundProperty, value); }
-        }
-
-        public static readonly StyledProperty<BackgroundBrush> BackgroundProperty =
-            StyledProperty.Register<ThrustTelemetryControl, BackgroundBrush>(nameof(Background), new SolidColorBrush(Color.Transparent), UiInvalidation.Render);
-        public BackgroundBrush Background
-        {
-            get { return GetValue(BackgroundProperty); }
-            set { SetValue(BackgroundProperty, value); }
-        }
-
-        public static readonly StyledProperty<float> FontSizeProperty =
-            StyledProperty.Register<ThrustTelemetryControl, float>(nameof(FontSize), 1f, UiInvalidation.Measure);
-        public float FontSize
-        {
-            get { return GetValue(FontSizeProperty); }
-            set { SetValue(FontSizeProperty, value); }
-        }
-
         public static readonly StyledProperty<float> BoxWidthProperty =
             StyledProperty.Register<ThrustTelemetryControl, float>(nameof(BoxWidth), 89f, UiInvalidation.Measure);
         public float BoxWidth

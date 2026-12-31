@@ -21,9 +21,6 @@ namespace LcdMod.Client.Apps.Controls
         public static readonly StyledProperty<string> SecondaryTextProperty =
             StyledProperty.Register<ItemDisplay, string>(
                 nameof(SecondaryText), string.Empty, UiInvalidation.Measure);
-        public static readonly StyledProperty<string> FontFamilyProperty =
-            StyledProperty.Register<ItemDisplay, string>(
-                nameof(FontFamily), "White", UiInvalidation.Measure);
         public static readonly StyledProperty<ItemDisplayMode> DisplayModeProperty =
             StyledProperty.Register<ItemDisplay, ItemDisplayMode>(
                 nameof(DisplayMode), ItemDisplayMode.List, UiInvalidation.Style | UiInvalidation.Render);
@@ -54,12 +51,6 @@ namespace LcdMod.Client.Apps.Controls
         {
             get { return GetValue(SecondaryTextProperty); }
             set { SetValue(SecondaryTextProperty, value ?? string.Empty); }
-        }
-
-        public string FontFamily
-        {
-            get { return GetValue(FontFamilyProperty); }
-            set { SetValue(FontFamilyProperty, string.IsNullOrWhiteSpace(value) ? "White" : value); }
         }
 
         public ItemDisplayMode DisplayMode

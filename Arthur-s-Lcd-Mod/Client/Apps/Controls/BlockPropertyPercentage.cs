@@ -27,9 +27,6 @@ namespace LcdMod.Client.Apps.Controls
         public static readonly StyledProperty<string> ValueTextProperty =
             StyledProperty.Register<BlockPropertyPercentage, string>(
                 nameof(ValueText), string.Empty, UiInvalidation.Measure);
-        public static readonly StyledProperty<string> FontFamilyProperty =
-            StyledProperty.Register<BlockPropertyPercentage, string>(
-                nameof(FontFamily), "White", UiInvalidation.Measure);
 
         public static readonly StyledProperty<BackgroundBrush> FillProperty =
             StyledProperty.Register<BlockPropertyPercentage, BackgroundBrush>(
@@ -61,12 +58,6 @@ namespace LcdMod.Client.Apps.Controls
         {
             get { return GetValue(ValueTextProperty); }
             set { SetValue(ValueTextProperty, value ?? string.Empty); }
-        }
-
-        public string FontFamily
-        {
-            get { return GetValue(FontFamilyProperty); }
-            set { SetValue(FontFamilyProperty, string.IsNullOrWhiteSpace(value) ? "White" : value); }
         }
 
         public BackgroundBrush Fill

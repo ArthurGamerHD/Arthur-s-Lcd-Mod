@@ -27,9 +27,6 @@ namespace LcdMod.Client.Apps.Controls
         public static readonly StyledProperty<string> StatusProperty =
             StyledProperty.Register<ActionButton, string>(
                 nameof(Status), string.Empty, UiInvalidation.Measure);
-        public static readonly StyledProperty<string> FontFamilyProperty =
-            StyledProperty.Register<ActionButton, string>(
-                nameof(FontFamily), "White", UiInvalidation.Measure);
 
         public string Title
         {
@@ -57,12 +54,6 @@ namespace LcdMod.Client.Apps.Controls
         {
             get { return GetValue(StatusProperty); }
             set { SetValue(StatusProperty, value ?? string.Empty); }
-        }
-
-        public string FontFamily
-        {
-            get { return GetValue(FontFamilyProperty); }
-            set { SetValue(FontFamilyProperty, string.IsNullOrWhiteSpace(value) ? "White" : value); }
         }
 
         public static readonly StyledProperty<string> VariantProperty =

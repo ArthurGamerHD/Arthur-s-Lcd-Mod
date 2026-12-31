@@ -23,14 +23,6 @@ namespace LcdMod.Client.Apps.Inventory
             StyledProperty.Register<InventoryItemControl, string>(nameof(Amount), string.Empty, UiInvalidation.Measure);
         public string Amount { get { return GetValue(AmountProperty); } set { SetValue(AmountProperty, value); } }
 
-        public static readonly StyledProperty<float> FontSizeProperty =
-            StyledProperty.Register<InventoryItemControl, float>(nameof(FontSize), 1f, UiInvalidation.Measure);
-        public float FontSize { get { return GetValue(FontSizeProperty); } set { SetValue(FontSizeProperty, value); } }
-
-        public static readonly StyledProperty<string> FontFamilyProperty =
-            StyledProperty.Register<InventoryItemControl, string>(nameof(FontFamily), "White", UiInvalidation.Measure);
-        public string FontFamily { get { return GetValue(FontFamilyProperty); } set { SetValue(FontFamilyProperty, value); } }
-
         public static readonly StyledProperty<bool> TilesProperty =
             StyledProperty.Register<InventoryItemControl, bool>(nameof(Tiles), false, UiInvalidation.Measure | UiInvalidation.Style);
         public bool Tiles { get { return GetValue(TilesProperty); } set { SetValue(TilesProperty, value); } }

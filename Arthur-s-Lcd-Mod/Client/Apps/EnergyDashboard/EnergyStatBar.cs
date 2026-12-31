@@ -27,18 +27,6 @@ namespace LcdMod.Client.Apps.EnergyDashboard
             StyledProperty.Register<EnergyStatBar, Color>(nameof(FillColor), Color.White, UiInvalidation.Measure);
         public Color FillColor { get { return GetValue(FillColorProperty); } set { SetValue(FillColorProperty, value); } }
 
-        public static readonly StyledProperty<Color> ForegroundProperty =
-            StyledProperty.Register<EnergyStatBar, Color>(nameof(Foreground), Color.White, UiInvalidation.Measure);
-        public Color Foreground { get { return GetValue(ForegroundProperty); } set { SetValue(ForegroundProperty, value); } }
-
-        public static readonly StyledProperty<float> FontSizeProperty =
-            StyledProperty.Register<EnergyStatBar, float>(nameof(FontSize), 1f, UiInvalidation.Measure);
-        public float FontSize { get { return GetValue(FontSizeProperty); } set { SetValue(FontSizeProperty, value); } }
-
-        public static readonly StyledProperty<string> FontFamilyProperty =
-            StyledProperty.Register<EnergyStatBar, string>(nameof(FontFamily), "White", UiInvalidation.Measure);
-        public string FontFamily { get { return GetValue(FontFamilyProperty); } set { SetValue(FontFamilyProperty, value); } }
-
         public static readonly StyledProperty<string> DisplayLabelProperty =
             StyledProperty.Register<EnergyStatBar, string>(nameof(DisplayLabel), string.Empty, UiInvalidation.Measure);
         public string DisplayLabel { get { return GetValue(DisplayLabelProperty); } set { SetValue(DisplayLabelProperty, value); } }
@@ -80,6 +68,15 @@ namespace LcdMod.Client.Apps.EnergyDashboard
         float _measuredFont = -1f, _measuredRatio = -1f;
         Color _measuredForeground, _measuredFill;
         ITextMetrics _measuredMetrics;
+
+        // Shared Acrux properties are matched by name: several toolkit types expose the same property, and the client
+        // keeps only one of their handles as its identity.
+        protected override void OnPropertyChanged(IStyledProperty property)
+        {
+            base.OnPropertyChanged(property);
+            if (property.Name == nameof(Foreground))
+                InvalidateMeasure();
+        }
 
         protected override Vector2 MeasureOverride(Vector2 availableSize)
         {

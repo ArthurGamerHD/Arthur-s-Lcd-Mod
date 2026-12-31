@@ -40,13 +40,6 @@ namespace LcdMod.Client.Apps.EnergyDashboard
             StyledProperty.Register<EnergyPowerRowControl, ICommand>(nameof(HoverCommand), null);
         public ICommand HoverCommand { get { return GetValue(HoverCommandProperty); } set { SetValue(HoverCommandProperty, value); } }
 
-        public static readonly StyledProperty<float> FontSizeProperty = RegisterSize(nameof(FontSize), 1f);
-        public float FontSize { get { return GetValue(FontSizeProperty); } set { SetValue(FontSizeProperty, value); } }
-
-        public static readonly StyledProperty<string> FontFamilyProperty =
-            StyledProperty.Register<EnergyPowerRowControl, string>(nameof(FontFamily), "White", UiInvalidation.Measure);
-        public string FontFamily { get { return GetValue(FontFamilyProperty); } set { SetValue(FontFamilyProperty, value); } }
-
         public static readonly StyledProperty<bool> HasIconProperty =
             StyledProperty.Register<EnergyPowerRowControl, bool>(nameof(HasIcon), false, UiInvalidation.Measure);
         public bool HasIcon { get { return GetValue(HasIconProperty); } set { SetValue(HasIconProperty, value); } }

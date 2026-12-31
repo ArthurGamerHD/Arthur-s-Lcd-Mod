@@ -24,10 +24,6 @@ namespace LcdMod.Client.Apps.Generators
             StyledProperty.Register<PowerCardControl, BackgroundBrush>(nameof(UsageBrush), null, UiInvalidation.Render);
         public BackgroundBrush UsageBrush { get { return GetValue(UsageBrushProperty); } set { SetValue(UsageBrushProperty, value); } }
 
-        public static readonly StyledProperty<Color> ForegroundProperty =
-            StyledProperty.Register<PowerCardControl, Color>(nameof(Foreground), Color.White, UiInvalidation.Render);
-        public Color Foreground { get { return GetValue(ForegroundProperty); } set { SetValue(ForegroundProperty, value); } }
-
         public static readonly StyledProperty<BackgroundBrush> CardBackgroundProperty =
             StyledProperty.Register<PowerCardControl, BackgroundBrush>(nameof(CardBackground), null, UiInvalidation.Render);
         public BackgroundBrush CardBackground { get { return GetValue(CardBackgroundProperty); } set { SetValue(CardBackgroundProperty, value); } }
@@ -43,13 +39,5 @@ namespace LcdMod.Client.Apps.Generators
         public static readonly StyledProperty<Vector4> LineThicknessProperty =
             StyledProperty.Register<PowerCardControl, Vector4>(nameof(LineThickness), Vector4.Zero, UiInvalidation.Render);
         public Vector4 LineThickness { get { return GetValue(LineThicknessProperty); } set { SetValue(LineThicknessProperty, value); } }
-
-        public static readonly StyledProperty<string> FontFamilyProperty =
-            StyledProperty.Register<PowerCardControl, string>(nameof(FontFamily), "White", UiInvalidation.Measure);
-        public string FontFamily { get { return GetValue(FontFamilyProperty); } set { SetValue(FontFamilyProperty, value); } }
-
-        public static readonly StyledProperty<float> FontSizeProperty =
-            StyledProperty.Register<PowerCardControl, float>(nameof(FontSize), 1f, UiInvalidation.Measure);
-        public float FontSize { get { return GetValue(FontSizeProperty); } set { SetValue(FontSizeProperty, value); } }
     }
 }

@@ -28,10 +28,6 @@ namespace LcdMod.Client.Gui.UserControls.Antenna
             StyledProperty.Register<AntennaEntryControl, Color>(
                 nameof(StatusColor), Color.Transparent, UiInvalidation.Render);
 
-        public static readonly StyledProperty<Color> ForegroundProperty =
-            StyledProperty.Register<AntennaEntryControl, Color>(
-                nameof(Foreground), Color.White, UiInvalidation.Render);
-
         public static readonly StyledProperty<BackgroundBrush> CardBackgroundProperty =
             StyledProperty.Register<AntennaEntryControl, BackgroundBrush>(
                 nameof(CardBackground), null, UiInvalidation.Render);
@@ -51,14 +47,6 @@ namespace LcdMod.Client.Gui.UserControls.Antenna
         public static readonly StyledProperty<Vector4> IconMarginProperty =
             StyledProperty.Register<AntennaEntryControl, Vector4>(
                 nameof(IconMargin), Vector4.Zero, UiInvalidation.Arrange);
-
-        public static readonly StyledProperty<string> FontFamilyProperty =
-            StyledProperty.Register<AntennaEntryControl, string>(
-                nameof(FontFamily), "White", UiInvalidation.Measure);
-
-        public static readonly StyledProperty<float> FontSizeProperty =
-            StyledProperty.Register<AntennaEntryControl, float>(
-                nameof(FontSize), 1f, UiInvalidation.Measure);
 
         public string Title
         {
@@ -94,12 +82,6 @@ namespace LcdMod.Client.Gui.UserControls.Antenna
             set { SetValue(StatusColorProperty, value); }
         }
 
-        public Color Foreground
-        {
-            get { return GetValue(ForegroundProperty); }
-            set { SetValue(ForegroundProperty, value); }
-        }
-
         public BackgroundBrush CardBackground
         {
             get { return GetValue(CardBackgroundProperty); }
@@ -128,18 +110,6 @@ namespace LcdMod.Client.Gui.UserControls.Antenna
         {
             get { return GetValue(IconMarginProperty); }
             set { SetValue(IconMarginProperty, value); }
-        }
-
-        public string FontFamily
-        {
-            get { return GetValue(FontFamilyProperty); }
-            set { SetValue(FontFamilyProperty, string.IsNullOrWhiteSpace(value) ? "White" : value); }
-        }
-
-        public float FontSize
-        {
-            get { return GetValue(FontSizeProperty); }
-            set { SetValue(FontSizeProperty, value); }
         }
     }
 }

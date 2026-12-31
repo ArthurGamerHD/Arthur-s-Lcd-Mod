@@ -19,14 +19,6 @@ namespace LcdMod.Client.Apps.Inventory
             StyledProperty.Register<InventorySortHeader, string>(nameof(DisplayCaption), string.Empty, UiInvalidation.Measure);
         public string DisplayCaption { get { return GetValue(DisplayCaptionProperty); } set { SetValue(DisplayCaptionProperty, value); } }
 
-        public static readonly StyledProperty<string> FontFamilyProperty =
-            StyledProperty.Register<InventorySortHeader, string>(nameof(FontFamily), "White", UiInvalidation.Measure);
-        public string FontFamily { get { return GetValue(FontFamilyProperty); } set { SetValue(FontFamilyProperty, value); } }
-
-        public static readonly StyledProperty<float> FontSizeProperty =
-            StyledProperty.Register<InventorySortHeader, float>(nameof(FontSize), 1f, UiInvalidation.Measure);
-        public float FontSize { get { return GetValue(FontSizeProperty); } set { SetValue(FontSizeProperty, value); } }
-
         public static readonly StyledProperty<bool> IsAmountProperty =
             StyledProperty.Register<InventorySortHeader, bool>(nameof(IsAmount), false, UiInvalidation.Measure);
         public bool IsAmount { get { return GetValue(IsAmountProperty); } set { SetValue(IsAmountProperty, value); } }

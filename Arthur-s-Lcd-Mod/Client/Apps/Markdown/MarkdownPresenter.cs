@@ -23,13 +23,12 @@ namespace LcdMod.Client.Apps.Markdown
     /// Renders a parsed Markdown document as ADK elements: one wrapping TextBlock with inlines per paragraph, plus
     /// panels for lists, quotes, code and rules. Colors come from the md-* style classes.
     /// </summary>
-    internal sealed class MarkdownPresenter : Decorator
+    internal sealed class MarkdownPresenter : UserControl
     {
         public static readonly StyledProperty<MarkdownDocument> DocumentProperty =
             StyledProperty.Register<MarkdownPresenter, MarkdownDocument>(nameof(Document), null, UiInvalidation.Measure);
-        public static readonly StyledProperty<float> FontSizeProperty =
-            StyledProperty.Register<MarkdownPresenter, float>(nameof(FontSize), .8f, UiInvalidation.Measure);
 
+        const float DEFAULT_FONT_SIZE = .8f;
         const string CODE_FONT = "DEBUG";
         const string MONOSPACE_FONT = MOD_PREFIX + "Monospace";
 
@@ -42,30 +41,29 @@ namespace LcdMod.Client.Apps.Markdown
             set { SetValue(DocumentProperty, value); }
         }
 
-        public float FontSize
-        {
-            get { return GetValue(FontSizeProperty); }
-            set { SetValue(FontSizeProperty, value); }
-        }
+        // Acrux reports NaN until a font size is set.
+        float TextSize => float.IsNaN(FontSize) ? DEFAULT_FONT_SIZE : FontSize;
 
+        // The shared FontSize is matched by name: several toolkit types expose the same property, and the client keeps
+        // only one of their handles as its identity.
         protected override void OnPropertyChanged(IStyledProperty property)
         {
             base.OnPropertyChanged(property);
-            if (property == DocumentProperty || property == FontSizeProperty)
+            if (property == DocumentProperty || property.Name == nameof(FontSize))
                 Rebuild();
         }
 
         void Rebuild()
         {
             MarkdownDocument document = Document;
-            if (ReferenceEquals(document, _built) && Math.Abs(_builtSize - FontSize) < .0001f)
+            if (ReferenceEquals(document, _built) && Math.Abs(_builtSize - TextSize) < .0001f)
                 return;
             _built = document;
-            _builtSize = FontSize;
+            _builtSize = TextSize;
             var root = new StackPanel().WithClass("md-document");
             if (document != null)
                 AddBlocks(root, document.Blocks);
-            Child = root;
+            Content = root;
         }
 
         void AddBlocks(StackPanel target, IList<BlockNode> blocks)
@@ -99,7 +97,7 @@ namespace LcdMod.Client.Apps.Markdown
                     {
                         Text = (code.Text ?? string.Empty).Replace("\r\n", "\n").TrimEnd('\n'),
                         FontFamily = CODE_FONT,
-                        FontSize = FontSize * .82f,
+                        FontSize = TextSize * .82f,
                         TextWrapping = TextWrapping.Wrap
                     }.WithClass("md-code-text")
                 }.WithClass("md-code");
@@ -134,7 +132,7 @@ namespace LcdMod.Client.Apps.Markdown
                 row.AddChild(new TextBlock
                 {
                     Text = list.Ordered ? (i + 1).ToString(CultureInfo.InvariantCulture) + "." : "•",
-                    FontSize = FontSize
+                    FontSize = TextSize
                 }.WithClass("md-bullet").InCell(0, 0));
                 row.AddChild(content.InCell(1, 0));
                 panel.AddChild(row);
@@ -147,7 +145,7 @@ namespace LcdMod.Client.Apps.Markdown
             var text = new TextBlock
             {
                 FontFamily = "White",
-                FontSize = FontSize * scale,
+                FontSize = TextSize * scale,
                 TextWrapping = TextWrapping.Wrap
             }.WithClass(styleClass);
             AddInlines(text.Inlines, inlines);
@@ -210,7 +208,7 @@ namespace LcdMod.Client.Apps.Markdown
                 return new Run(LocHelper.GetLoc(loc.Key));
             var image = node as ImageInline;
             if (image != null)
-                return new InlineUIContainer(new MarkdownImage(image, FontSize));
+                return new InlineUIContainer(new MarkdownImage(image, TextSize));
             return null;
         }
 

@@ -20,10 +20,6 @@ namespace LcdMod.Client.Apps.PowerFilled
             StyledProperty.Register<PowerFillGauge, Color>(nameof(FillColor), Color.White, UiInvalidation.Render);
         public Color FillColor { get { return GetValue(FillColorProperty); } set { SetValue(FillColorProperty, value); } }
 
-        public static readonly StyledProperty<Color> ForegroundProperty =
-            StyledProperty.Register<PowerFillGauge, Color>(nameof(Foreground), Color.White, UiInvalidation.Render);
-        public Color Foreground { get { return GetValue(ForegroundProperty); } set { SetValue(ForegroundProperty, value); } }
-
         public static readonly StyledProperty<bool> ShowCenterIconProperty =
             StyledProperty.Register<PowerFillGauge, bool>(nameof(ShowCenterIcon), true, UiInvalidation.Render);
         public bool ShowCenterIcon { get { return GetValue(ShowCenterIconProperty); } set { SetValue(ShowCenterIconProperty, value); } }

@@ -18,7 +18,6 @@ namespace LcdMod.Client.Apps.EnergyDashboard
         const int GRAPH_TICKS = 10;
         static readonly Color PlotBackground = new Color(0, 0, 0, 64);
 
-
         public static readonly StyledProperty<string> TitleProperty = RegisterText(nameof(Title));
         public string Title { get { return GetValue(TitleProperty); } set { SetValue(TitleProperty, value); } }
         public static readonly StyledProperty<string> AxisLabel0Property = RegisterText(nameof(AxisLabel0));
@@ -53,17 +52,6 @@ namespace LcdMod.Client.Apps.EnergyDashboard
         public static readonly StyledProperty<IReadOnlyList<EnergyGraphSeries>> SeriesProperty =
             StyledProperty.Register<EnergyGraphControl, IReadOnlyList<EnergyGraphSeries>>(nameof(Series), null, UiInvalidation.Render);
         public IReadOnlyList<EnergyGraphSeries> Series { get { return GetValue(SeriesProperty); } set { SetValue(SeriesProperty, value); } }
-
-        public static readonly StyledProperty<Color> ForegroundProperty =
-            StyledProperty.Register<EnergyGraphControl, Color>(nameof(Foreground), Color.White, UiInvalidation.Measure);
-        public Color Foreground { get { return GetValue(ForegroundProperty); } set { SetValue(ForegroundProperty, value); } }
-
-        public static readonly StyledProperty<float> FontSizeProperty = RegisterSize(nameof(FontSize), 1f);
-        public float FontSize { get { return GetValue(FontSizeProperty); } set { SetValue(FontSizeProperty, value); } }
-
-        public static readonly StyledProperty<string> FontFamilyProperty =
-            StyledProperty.Register<EnergyGraphControl, string>(nameof(FontFamily), "White", UiInvalidation.Measure);
-        public string FontFamily { get { return GetValue(FontFamilyProperty); } set { SetValue(FontFamilyProperty, value); } }
 
         public static readonly StyledProperty<float> TitleFontSizeProperty = RegisterSize(nameof(TitleFontSize), 1f);
         public float TitleFontSize { get { return GetValue(TitleFontSizeProperty); } set { SetValue(TitleFontSizeProperty, value); } }
@@ -132,6 +120,15 @@ namespace LcdMod.Client.Apps.EnergyDashboard
         string _measuredKey;
         float _measuredScaling = -1f;
         ITextMetrics _measuredMetrics;
+
+        // Shared Acrux properties are matched by name: several toolkit types expose the same property, and the client
+        // keeps only one of their handles as its identity.
+        protected override void OnPropertyChanged(IStyledProperty property)
+        {
+            base.OnPropertyChanged(property);
+            if (property.Name == nameof(Foreground))
+                InvalidateMeasure();
+        }
 
         protected override Vector2 MeasureOverride(Vector2 availableSize)
         {

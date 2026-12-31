@@ -57,30 +57,6 @@ namespace LcdMod.Client.Apps.Controls
             set { SetValue(ThirdTextProperty, value); }
         }
 
-        public static readonly StyledProperty<float> FontSizeProperty =
-            StyledProperty.Register<MultiProgressPanel, float>(nameof(FontSize), 1f, UiInvalidation.Measure);
-        public float FontSize
-        {
-            get { return GetValue(FontSizeProperty); }
-            set { SetValue(FontSizeProperty, value); }
-        }
-
-        public static readonly StyledProperty<string> FontFamilyProperty =
-            StyledProperty.Register<MultiProgressPanel, string>(nameof(FontFamily), "White", UiInvalidation.Measure);
-        public string FontFamily
-        {
-            get { return GetValue(FontFamilyProperty); }
-            set { SetValue(FontFamilyProperty, value); }
-        }
-
-        public static readonly StyledProperty<Color> ForegroundProperty =
-            StyledProperty.Register<MultiProgressPanel, Color>(nameof(Foreground), Color.White, UiInvalidation.Render);
-        public Color Foreground
-        {
-            get { return GetValue(ForegroundProperty); }
-            set { SetValue(ForegroundProperty, value); }
-        }
-
         public static readonly StyledProperty<BackgroundBrush> FirstBrushProperty =
             StyledProperty.Register<MultiProgressPanel, BackgroundBrush>(nameof(FirstBrush), new SolidColorBrush(Color.Blue), UiInvalidation.Render);
         public BackgroundBrush FirstBrush
