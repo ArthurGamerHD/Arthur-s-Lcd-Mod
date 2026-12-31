@@ -27,6 +27,7 @@ namespace LcdMod.Client.Apps
         const int GRAPH_5_SECOND_REFRESH_RUN_INTERVAL = 3;
         const int GRAPH_LONG_REFRESH_RUN_INTERVAL = 6;
         const string NO_DATA = "No data";
+        static readonly Color FocusedBarColor = Color.Yellow;
 
         readonly List<EnergyDashboardPowerRow> _producerRows = new List<EnergyDashboardPowerRow>();
         readonly List<EnergyDashboardPowerRow> _consumerRows = new List<EnergyDashboardPowerRow>();
@@ -175,13 +176,6 @@ namespace LcdMod.Client.Apps
             double maxConsumptionW = EnergyDashboardPowerMetrics.GetMaxConsumerTotal(_latest);
             float loadRatio = EnergyDashboardPowerMetrics.LoadRatio(_latest);
             float chargeRatio = EnergyDashboardPowerMetrics.Ratio(_latest.StoredEnergyWh, _latest.MaxStoredEnergyWh);
-            PresentBar(_viewModel.Consumption, "Consumption", _latest.TotalRequiredInputW, maxConsumptionW, false,
-                GetLoadColor(loadRatio), foreground);
-            PresentBar(_viewModel.Production, "Production", _latest.Producers.KnownCurrentOutputW,
-                _latest.MaxAvailableW, false, GetHeaderColor(), foreground);
-            PresentBar(_viewModel.Charge, "Charge", _latest.StoredEnergyWh, _latest.MaxStoredEnergyWh, true,
-                GetBatteryIconColor(chargeRatio), foreground);
-
             int selectedScale = GetScaleTierIndex();
             bool showAll = selectedScale == SCALE_TIER_COUNT - 1;
             float windowSeconds = showAll ? 0f : GetScaleWindowSeconds(selectedScale);
@@ -189,6 +183,15 @@ namespace LcdMod.Client.Apps
             ApplyRowState(_consumerRows, EnergyDashboardPowerCategory.Consumer, foreground);
             ApplyRowState(_producerRows, EnergyDashboardPowerCategory.Producer, foreground);
             ApplyRowState(_chargeRows, EnergyDashboardPowerCategory.Charge, foreground);
+            PresentBar(_viewModel.Consumption, "Consumption", EnergyDashboardPowerCategory.Consumer,
+                _latest.ConsumerSubtypes, _latest.TotalRequiredInputW, maxConsumptionW, GetLoadColor(loadRatio),
+                foreground);
+            PresentBar(_viewModel.Production, "Production", EnergyDashboardPowerCategory.Producer,
+                _latest.ProducerSubtypes, _latest.Producers.KnownCurrentOutputW, _latest.MaxAvailableW,
+                GetHeaderColor(), foreground);
+            PresentBar(_viewModel.Charge, "Charge", EnergyDashboardPowerCategory.Charge,
+                _latest.ChargeSubtypes, _latest.StoredEnergyWh, _latest.MaxStoredEnergyWh,
+                GetBatteryIconColor(chargeRatio), foreground);
             PresentGraph(_viewModel.ConsumerPage, "Consumption", _consumerRows, false, false,
                 GetActiveSelection(EnergyDashboardPowerCategory.Consumer), windowSeconds, showAll, foreground);
             PresentGraph(_viewModel.ProducerPage, "Production", _producerRows, true, false,
@@ -197,15 +200,47 @@ namespace LcdMod.Client.Apps
                 GetActiveSelection(EnergyDashboardPowerCategory.Charge), windowSeconds, showAll, foreground);
         }
 
-        static void PresentBar(EnergyStatBarModel bar, string label, double current, double max, bool energy,
-            Color fill, Color foreground)
+        void PresentBar(EnergyStatBarModel bar, string label, EnergyDashboardPowerCategory category,
+            List<PowerSubtypeSnapshot> entries, double current, double max, Color fill, Color foreground)
         {
+            var focused = GetFocusedEntry(category, entries);
+            if (focused != null)
+            {
+                current = focused.CurrentW;
+                max = focused.MaxW;
+                fill = FocusedBarColor;
+            }
+
+            bool energy = category == EnergyDashboardPowerCategory.Charge;
             float ratio = EnergyDashboardPowerMetrics.Ratio(current, max);
             string value = energy
                 ? FormatWattHours(current) + "/" + FormatWattHours(max) + " (" +
                   FormatingHelper.PercentageToString(ratio) + ")"
                 : FormatingHelper.WattsToString(current) + "/" + FormatingHelper.WattsToString(max);
             bar.Update(label, value, ratio, fill, foreground);
+        }
+
+        PowerSubtypeSnapshot GetFocusedEntry(EnergyDashboardPowerCategory category, List<PowerSubtypeSnapshot> entries)
+        {
+            var own = GetActiveSelection(category);
+            if (own != null)
+                return EnergyDashboardPowerMetrics.FindSubtype(entries, own.Entry.Key);
+
+            return FindTrackedEntry(_selectedRows, entries) ?? FindTrackedEntry(_hoverRows, entries);
+        }
+
+        static PowerSubtypeSnapshot FindTrackedEntry(
+            Dictionary<EnergyDashboardPowerCategory, EnergyDashboardPowerRow> trackedRows,
+            List<PowerSubtypeSnapshot> entries)
+        {
+            foreach (var row in trackedRows.Values)
+            {
+                var entry = EnergyDashboardPowerMetrics.FindSubtype(entries, row.Entry.Key);
+                if (entry != null)
+                    return entry;
+            }
+
+            return null;
         }
 
         static string FormatWattHours(double wattHours)

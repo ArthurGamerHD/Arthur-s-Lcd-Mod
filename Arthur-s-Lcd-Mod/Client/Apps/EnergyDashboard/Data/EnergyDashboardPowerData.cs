@@ -170,17 +170,22 @@ namespace LcdMod.Client.Apps.EnergyDashboard
         {
             var entries = charge ? snapshot.ChargeSubtypes :
                 producers ? snapshot.ProducerSubtypes : snapshot.ConsumerSubtypes;
+            return FindSubtype(entries, key)?.CurrentW ?? 0;
+        }
+
+        public static PowerSubtypeSnapshot FindSubtype(List<PowerSubtypeSnapshot> entries, string key)
+        {
             if (entries == null || string.IsNullOrEmpty(key))
-                return 0;
+                return null;
 
             for (int i = 0; i < entries.Count; i++)
             {
                 var entry = entries[i];
                 if (entry != null && string.Equals(entry.Key, key, StringComparison.Ordinal))
-                    return entry.CurrentW;
+                    return entry;
             }
 
-            return 0;
+            return null;
         }
 
         public static float Ratio(double current, double max)
